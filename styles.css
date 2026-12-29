@@ -167,3 +167,7 @@ dialog label.inline { display: flex; gap: 6px; align-items: center; font-size: 1
 .dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; }
 .glance .delay { font-size: 20px; margin: 4px 0; }
 .glance .delay b { font-size: 34px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.status-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.status-row .status { margin: 0; }
+#refresh { font-size: 14px; padding: 4px 10px; }
+#refresh:disabled { opacity: .5; cursor: wait; }

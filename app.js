@@ -29,7 +29,7 @@ const state = { plan: localStorage.getItem("cosyPlan") || "variable", products: 
 /* ---------- data ---------- */
 
 async function getJSON(url) {
-  const r = await fetch(url);
+  const r = await fetch(url, { cache: "no-cache" });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }
@@ -228,7 +228,26 @@ function renderChart(ps, now) {
 
 /* ---------- lifecycle ---------- */
 
-async function load() {
+function publishedUpTo() {
+  const end = state.periods.at(-1)?.to;
+  if (!end) return "";
+  return fmtTime.format(end) === "00:00"
+    ? `end of ${fmtDayShort.format(new Date(end - 60e3))}`
+    : `${fmtDayShort.format(end)}, ${fmtTime.format(end)}`;
+}
+
+let loading = null;
+function load() {
+  // If a load is already running, reuse it instead of starting another.
+  loading ??= doLoad().finally(() => {
+    loading = null;
+    $("refresh").disabled = false;
+  });
+  return loading;
+}
+
+async function doLoad() {
+  $("refresh").disabled = true;
   try {
     setStatus("Loading rates…");
     state.products ??= await findProducts();
@@ -237,7 +256,7 @@ async function load() {
     $("product-code").textContent = `E-1R-${product}-${REGION}`;
     Object.assign(state, await fetchPeriods(product));
     state.loadedAt = new Date();
-    setStatus(`Updated ${fmtTime.format(state.loadedAt)}`);
+    setStatus(`Updated ${fmtTime.format(state.loadedAt)} · rates published up to ${publishedUpTo()}`);
     render();
   } catch (err) {
     console.error(err);
@@ -249,7 +268,8 @@ function setPlan(plan) {
   state.plan = plan;
   localStorage.setItem("cosyPlan", plan);
   document.querySelectorAll(".switch button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.plan === plan)));
-  load();
+  // Wait for any running load (it may be for the other plan), then load this plan.
+  Promise.resolve(loading).then(() => load());
 }
 
 function init() {
@@ -266,6 +286,15 @@ function init() {
 
   let rt;
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+
+  $("refresh").onclick = () => load();
+  // Phones and background tabs pause the page. When it is shown again,
+  // get fresh rates if the last load was over 5 minutes ago.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+    if (!state.loadedAt || Date.now() - state.loadedAt > 5 * 60e3) load();
+    else render();
+  });
 }
 
 init();
