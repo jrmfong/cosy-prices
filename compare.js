@@ -90,6 +90,38 @@ async function pool(items, limit, fn) {
 
 /* ---------- account and usage (the only calls that use the key) ---------- */
 
+// POST a GraphQL query to the Octopus API.
+async function graphql(query, variables, token = null) {
+  const url = `${API}/graphql/`;
+  assertApiUrl(url);
+  const headers = { "Content-Type": "application/json", Accept: "application/json" };
+  if (token) headers.Authorization = token;
+  const r = await fetch(url, { method: "POST", headers, body: JSON.stringify({ query, variables }), cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", redirect: "error" });
+  if (!r.ok) throw new Error(`The Octopus API returned an error (HTTP ${r.status}). Try again later.`);
+  const d = await r.json();
+  if (d.errors?.length) {
+    const auth = d.errors.some((e) => /auth/i.test(e.extensions?.errorDescription || e.message || ""));
+    throw new Error(auth ? "Octopus did not accept this API key. Copy it again from the API access page." : "The Octopus API returned an error. Try again later.");
+  }
+  return d.data;
+}
+
+// Find the account numbers that belong to the API key. The key is swapped for a
+// short-lived token, which is used for one query and then dropped.
+async function findAccountNumbers(key) {
+  const t = await graphql("mutation($k: String!) { obtainKrakenToken(input: { APIKey: $k }) { token } }", { k: key });
+  let token = t?.obtainKrakenToken?.token;
+  if (!token) throw new Error("Octopus did not accept this API key.");
+  try {
+    const v = await graphql("query { viewer { accounts { number } } }", {}, token);
+    const numbers = (v?.viewer?.accounts || []).map((a) => a.number).filter((n) => /^A-[0-9A-Z]{8}$/.test(n));
+    if (!numbers.length) throw new Error("No accounts were found for this API key.");
+    return numbers;
+  } finally {
+    token = null;
+  }
+}
+
 async function downloadAccount(accountNo, key) {
   const acct = await getJSON(`${API}/accounts/${encodeURIComponent(accountNo)}/`, key);
   const props = acct.properties || [];
@@ -251,11 +283,19 @@ function setStatus(msg, err = false) {
   $("status").classList.toggle("error", err);
 }
 
-async function run(accountNo, key) {
-  setStatus("Downloading your account and meter readings from Octopus…");
-  let account;
+async function run(key) {
+  setStatus("Finding your account…");
+  let account, accountNo;
   try {
-    account = await downloadAccount(accountNo, key);
+    const numbers = await findAccountNumbers(key);
+    setStatus("Downloading your meter readings from Octopus…");
+    // Use the first account that has an electricity import meter.
+    let lastErr;
+    for (const n of numbers) {
+      try { account = await downloadAccount(n, key); accountNo = n; break; }
+      catch (err) { lastErr = err; }
+    }
+    if (!account) throw lastErr;
   } finally {
     key = null; // the key is not needed after this point
   }
@@ -283,6 +323,7 @@ async function run(accountNo, key) {
   });
 
   result = {
+    accountNo,
     mpan: account.mpan,
     region,
     current,
@@ -339,7 +380,7 @@ function render() {
   const r = result;
   $("results").hidden = false;
   const masked = `••••••••••${String(r.mpan).slice(-3)}`;
-  $("meter-info").textContent = `Meter ${masked} · region ${r.region} · current tariff ${r.current.code} · meter data up to ${fmtDate.format(noonOf(r.usage.lastDay))}`
+  $("meter-info").textContent = `Account A-••••${r.accountNo.slice(-4)} · meter ${masked} · region ${r.region} · current tariff ${r.current.code} · meter data up to ${fmtDate.format(noonOf(r.usage.lastDay))}`
     + (r.twoRate ? " · Two-rate (Economy 7) periods on your account aren't included in “Your tariff”." : "");
   $("basis-note").textContent = basis === "historic"
     ? "Uses each tariff's real prices on each day. A tariff that launched during the period can't be priced for that period."
@@ -356,7 +397,8 @@ function render() {
   const body = rows.map((row) => {
     const cells = row.costs.map((c, i) => {
       if (!c) {
-        const why = row.launched && row.launched > noonOf(r.periods[i].first) ? `Launched ${fmtDate.format(row.launched)}` : "No prices";
+        const why = row.mine ? "No tariff on record for part of this period"
+          : row.launched && row.launched > noonOf(r.periods[i].first) ? `Launched ${fmtDate.format(row.launched)}` : "No prices";
         return `<td class="muted">–<div class="cell-sub">${esc(why)}</div></td>`;
       }
       const base = mineRow.costs[i];
@@ -415,13 +457,10 @@ document.querySelectorAll("[data-basis]").forEach((b) => (b.onclick = () => {
 
 $("account-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const accountInput = $("account");
   const keyInput = $("apikey");
-  const accountNo = accountInput.value.trim().toUpperCase();
   let key = keyInput.value.trim();
   keyInput.value = ""; // clear the key from the page straight away
 
-  if (!/^A-[0-9A-Z]{8}$/.test(accountNo)) { setStatus("The account number should look like A-1234ABCD.", true); return; }
   if (!/^sk_live_[A-Za-z0-9]{10,60}$/.test(key)) { key = null; setStatus("The API key should start with sk_live_. Copy it again from the Octopus website.", true); return; }
 
   const btn = $("compare-btn");
@@ -429,7 +468,7 @@ $("account-form").addEventListener("submit", async (e) => {
   try {
     const k = key;
     key = null;
-    await run(accountNo, k);
+    await run(k);
   } catch (err) {
     setStatus(err.message, true); // messages never contain the key
   } finally {
