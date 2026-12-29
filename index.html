@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cosy Prices – South East</title>
+  <meta name="description" content="Live Cosy Octopus electricity rates for South East England.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>🏠 Cosy Prices</h1>
+      <div class="region-tag">South East England (region J)</div>
+    </div>
+    <div class="switch" role="group" aria-label="Plan">
+      <button type="button" data-plan="variable" aria-pressed="true">Cosy (variable)</button>
+      <button type="button" data-plan="fixed" aria-pressed="false">Cosy 12M Fixed</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="status" class="status" role="status"></p>
+
+    <section class="hero">
+      <div class="card now">
+        <div class="label">Rate now</div>
+        <div class="big"><span id="now-price">–</span><small>p/kWh</small></div>
+        <div class="sub"><span id="now-band" class="band"></span> <span id="now-window"></span></div>
+        <div class="sub" id="now-left"></div>
+      </div>
+      <div class="card">
+        <div class="label">Next rate</div>
+        <div class="mid"><span id="next-price">–</span><small>p/kWh</small></div>
+        <div class="sub"><span id="next-band" class="band"></span> <span id="next-window"></span></div>
+      </div>
+      <div class="card">
+        <div class="label">Next Cosy window</div>
+        <div class="mid" id="cosy-window">–</div>
+        <div class="sub" id="cosy-when"></div>
+      </div>
+      <div class="card">
+        <div class="label">Today's rates</div>
+        <dl class="rates" id="rates"></dl>
+        <dl class="rates"><dt>Standing charge</dt><dd id="standing">–</dd></dl>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2>Today and tomorrow <span class="muted">(p/kWh, inc. VAT)</span></h2>
+        <ul class="legend" id="legend"></ul>
+      </div>
+      <div class="chart-wrap">
+        <svg id="chart" role="img" aria-label="Chart of Cosy rates for today and tomorrow"></svg>
+        <div id="tooltip" class="tooltip" hidden></div>
+      </div>
+      <p class="muted small">Tomorrow's rates usually appear in the afternoon. Times are UK time.</p>
+    </section>
+
+    <section class="hero">
+      <div class="card"><div class="label" id="today-title">Today</div><ul class="schedule" id="today-list"></ul></div>
+      <div class="card"><div class="label" id="tomorrow-title">Tomorrow</div><ul class="schedule" id="tomorrow-list"></ul></div>
+    </section>
+    <section class="card" id="optimiser">
+      <div class="chart-head">
+        <h2>Appliance optimiser <span class="muted">– cheapest time to run</span></h2>
+        <button type="button" id="add-appliance">+ Add appliance</button>
+      </div>
+      <div class="glance" id="glance"></div>
+      <div class="table-scroll">
+        <table class="opt-table">
+          <thead><tr><th>Appliance</th><th>Preferred</th><th>Best (&lt;6h)</th><th>Best (&lt;12h)</th><th>Best</th><th></th></tr></thead>
+          <tbody id="opt-body"></tbody>
+        </table>
+      </div>
+      <p class="muted small">Delays are in whole hours, to match appliance delay timers. "Preferred" keeps the whole run inside your allowed times. The other columns ignore them. Prices are averaged over the run time.</p>
+    </section>
+
+    <dialog id="appliance-dialog">
+      <form id="appliance-form" method="dialog">
+        <h3 id="dialog-title">Add appliance</h3>
+        <label>Name <input name="name" required maxlength="40" placeholder="Washing machine"></label>
+        <label>Run time (hours) <input name="duration" type="number" min="0.25" max="24" step="0.25" value="2" required></label>
+        <label>Power (kW, optional) <input name="power" type="number" min="0" max="50" step="0.1" placeholder="for a cost estimate"></label>
+        <fieldset>
+          <legend>Delay timer counts to</legend>
+          <label class="inline"><input type="radio" name="mode" value="start" checked> Start</label>
+          <label class="inline"><input type="radio" name="mode" value="finish"> Finish</label>
+        </fieldset>
+        <label>Maximum delay (hours) <input name="maxDelay" type="number" min="0" max="48" step="1" value="24" required></label>
+        <fieldset>
+          <legend>Allowed run times</legend>
+          <label class="inline"><input type="checkbox" name="slots" value="morning" checked> Morning (07:00–12:00)</label>
+          <label class="inline"><input type="checkbox" name="slots" value="afternoon" checked> Afternoon (12:00–17:00)</label>
+          <label class="inline"><input type="checkbox" name="slots" value="evening" checked> Evening (17:00–22:00)</label>
+          <label class="inline"><input type="checkbox" name="slots" value="overnight" checked> Overnight (22:00–07:00)</label>
+        </fieldset>
+        <div class="dialog-buttons">
+          <button type="button" id="dialog-cancel">Cancel</button>
+          <button type="submit" class="primary">Save</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+
+  <footer class="muted small">
+    Data from the public <a href="https://developer.octopus.energy/" target="_blank" rel="noopener">Octopus Energy API</a>.
+    Tariff: <span id="product-code">–</span>. Fixed-plan prices are the current offer; if you fixed earlier, your locked-in prices may differ. Not affiliated with Octopus Energy.
+  </footer>
+
+  <script src="app.js"></script>
+  <script src="optimiser.js"></script>
+</body>
+</html>
