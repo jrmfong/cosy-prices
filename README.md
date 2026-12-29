@@ -9,7 +9,7 @@ A static website that shows live Cosy Octopus electricity rates for any UK regio
 
 ## Compare tariffs (compare.html)
 
-Enter your Octopus account number and API key. The page downloads your smart meter
+Enter your Octopus account number and API key. Get them from https://octopus.energy/dashboard/new/accounts/personal-details/api-access/ (sign-in needed). The page downloads your smart meter
 readings and shows what you would have paid on each tariff over the last week, month,
 3 months, 6 months and year. It can use the prices at the time, or today's prices.
 
