@@ -3,15 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cosy Prices – South East</title>
-  <meta name="description" content="Live Cosy Octopus electricity rates for South East England.">
+  <title>Cosy Prices</title>
+  <meta name="description" content="Live Cosy Octopus electricity rates for every UK region.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="top">
     <div>
       <h1>🏠 Cosy Prices</h1>
-      <div class="region-tag">South East England (region J)</div>
+      <label class="region-tag">Region
+        <select id="region" aria-label="Region"></select>
+      </label>
     </div>
     <div class="switch" role="group" aria-label="Plan">
       <button type="button" data-plan="variable" aria-pressed="true">Cosy (variable)</button>

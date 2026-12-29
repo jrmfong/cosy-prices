@@ -171,3 +171,5 @@ dialog label.inline { display: flex; gap: 6px; align-items: center; font-size: 1
 .status-row .status { margin: 0; }
 #refresh { font-size: 14px; padding: 4px 10px; }
 #refresh:disabled { opacity: .5; cursor: wait; }
+label.region-tag { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+label.region-tag select { font-size: 14px; padding: 3px 6px; }

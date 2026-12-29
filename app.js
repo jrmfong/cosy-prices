@@ -2,7 +2,23 @@
 
 const API = "https://api.octopus.energy/v1";
 const TZ = "Europe/London";
-const REGION = "J"; // South East England
+const REGIONS = {
+  A: "Eastern England",
+  B: "East Midlands",
+  C: "London",
+  D: "Merseyside & North Wales",
+  E: "West Midlands",
+  F: "North East England",
+  G: "North West England",
+  H: "Southern England",
+  J: "South East England",
+  K: "South Wales",
+  L: "South West England",
+  M: "Yorkshire",
+  N: "South Scotland",
+  P: "North Scotland",
+};
+const DEFAULT_REGION = "J"; // South East England
 
 // Plans are found from the API so new product versions are picked up automatically.
 const PLANS = {
@@ -24,7 +40,8 @@ const fmtDayKey = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeri
 const p = (v) => v.toFixed(2);
 const $ = (id) => document.getElementById(id);
 
-const state = { plan: localStorage.getItem("cosyPlan") || "variable", products: null, periods: [], standing: null };
+const savedRegion = localStorage.getItem("cosyRegion");
+const state = { region: REGIONS[savedRegion] ? savedRegion : DEFAULT_REGION, plan: localStorage.getItem("cosyPlan") || "variable", products: null, periods: [], standing: null };
 
 /* ---------- data ---------- */
 
@@ -48,7 +65,7 @@ async function findProducts() {
 }
 
 async function fetchPeriods(product) {
-  const tariff = `E-1R-${product}-${REGION}`;
+  const tariff = `E-1R-${product}-${state.region}`;
   const base = `${API}/products/${product}/electricity-tariffs/${tariff}`;
   const from = new Date(Date.now() - 30 * 3600e3).toISOString();
   const to = new Date(Date.now() + 50 * 3600e3).toISOString();
@@ -253,7 +270,7 @@ async function doLoad() {
     state.products ??= await findProducts();
     const product = state.products[state.plan];
     if (!product) throw new Error("This plan is not on sale right now.");
-    $("product-code").textContent = `E-1R-${product}-${REGION}`;
+    $("product-code").textContent = `E-1R-${product}-${state.region}`;
     Object.assign(state, await fetchPeriods(product));
     state.loadedAt = new Date();
     setStatus(`Updated ${fmtTime.format(state.loadedAt)} · rates published up to ${publishedUpTo()}`);
@@ -272,7 +289,22 @@ function setPlan(plan) {
   Promise.resolve(loading).then(() => load());
 }
 
+function setRegion(code) {
+  state.region = code;
+  localStorage.setItem("cosyRegion", code);
+  $("region").value = code;
+  document.title = `Cosy Prices – ${REGIONS[code]}`;
+  // Clear the old region's rates so they are never shown under the new name.
+  state.periods = [];
+  Promise.resolve(loading).then(() => load());
+}
+
 function init() {
+  const sel = $("region");
+  sel.innerHTML = Object.entries(REGIONS).map(([c, n]) => `<option value="${c}">${n} (${c})</option>`).join("");
+  sel.value = state.region;
+  sel.onchange = () => setRegion(sel.value);
+  document.title = `Cosy Prices – ${REGIONS[state.region]}`;
   $("legend").innerHTML = Object.values(BANDS).map((b) => `<li><i style="background:${bandColor(b)}"></i>${b.label}</li>`).join("");
   document.querySelectorAll(".switch button").forEach((b) => (b.onclick = () => setPlan(b.dataset.plan)));
   setPlan(state.plan);

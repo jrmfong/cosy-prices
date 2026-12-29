@@ -1,6 +1,6 @@
-# Cosy Prices (South East)
+# Cosy Prices
 
-A static website that shows live Cosy Octopus electricity rates for South East England (region J).
+A static website that shows live Cosy Octopus electricity rates for any UK region. South East England (region J) is the default.
 
 - Shows the rate now, the next rate, and the next Cosy window with a countdown.
 - Shows today's Cosy, Standard and Peak rates and the standing charge.
@@ -20,4 +20,4 @@ Upload `index.html`, `styles.css` and `app.js` to any static host. There is no b
 
 - The site gets the newest Cosy products from the Octopus API, so it picks up new product versions automatically.
 - The fixed-plan prices are the current offer. If you fixed earlier, your locked-in prices may be different.
-- To use a different region, change `REGION` at the top of `app.js`.
+- Choose your region from the drop-down. The site remembers your choice. To change the default region, edit `DEFAULT_REGION` at the top of `app.js`.
