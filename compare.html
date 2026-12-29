@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <!-- Strict security policy: only this site's own files can run, and the page
+       can only connect to the Octopus API. No inline scripts or styles. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://api.octopus.energy; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compare tariffs – Cosy Prices</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>📊 Compare tariffs</h1>
+      <div class="region-tag"><a href="./">← Back to Cosy prices</a></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2 class="h2">Your Octopus account</h2>
+      <p class="small muted">Get your API key and account number from the Octopus website: <b>Account → Personal details → API access</b>.</p>
+      <form id="account-form" class="account-form" autocomplete="off" novalidate>
+        <label>Account number
+          <input id="account" name="account" type="text" inputmode="text" placeholder="A-1234ABCD" maxlength="10" spellcheck="false" autocapitalize="characters" autocomplete="off" required>
+        </label>
+        <label>API key
+          <input id="apikey" name="apikey" type="password" placeholder="sk_live_…" maxlength="64" spellcheck="false" autocapitalize="off" autocomplete="off" data-lpignore="true" data-1p-ignore required>
+        </label>
+        <button type="submit" class="primary" id="compare-btn">Compare</button>
+      </form>
+      <details class="security small">
+        <summary>How your API key is protected</summary>
+        <ul>
+          <li>Your browser sends the key only to the Octopus API (<code>api.octopus.energy</code>), over HTTPS. The page's security policy blocks connections to any other site.</li>
+          <li>The key is never saved: not in cookies, browser storage or the address bar. The input box is cleared as soon as you select Compare. The page forgets the key once your usage has been downloaded.</li>
+          <li>This site has no server, analytics or third-party code. All of its code is public on GitHub, so anyone can check it.</li>
+          <li>The key gives access to your Octopus account. Enter it only on a device you trust. If you think someone else has it, make a new key on the Octopus API access page. That stops the old key working at once.</li>
+        </ul>
+      </details>
+      <p id="status" class="status" role="status"></p>
+    </section>
+
+    <section id="results" hidden>
+      <section class="card">
+        <div class="chart-head">
+          <h2 class="h2">Results</h2>
+          <div class="switch" role="group" aria-label="Prices to use">
+            <button type="button" data-basis="historic" aria-pressed="true">Prices at the time</button>
+            <button type="button" data-basis="today" aria-pressed="false">Today's prices</button>
+          </div>
+        </div>
+        <p id="meter-info" class="small muted"></p>
+        <p id="basis-note" class="small muted"></p>
+        <div class="table-scroll">
+          <table class="cmp-table">
+            <thead id="cmp-head"></thead>
+            <tbody id="cmp-body"></tbody>
+          </table>
+        </div>
+        <p class="small muted">Costs include VAT and standing charges. They don't include discounts, Saving Sessions or other credits, so they may differ a little from your bills. Each total covers whole days, up to the last full day of meter data.</p>
+      </section>
+
+      <section class="card">
+        <div class="chart-head">
+          <h2 class="h2">Breakdown</h2>
+          <label class="muted">Period <select id="period"></select></label>
+        </div>
+        <svg id="cmp-chart" role="img" aria-label="Bar chart of total cost by tariff"></svg>
+        <div class="table-scroll">
+          <table class="cmp-table">
+            <thead><tr><th>Tariff</th><th>Unit cost</th><th>Standing charges</th><th>Total</th><th>Average p/kWh</th></tr></thead>
+            <tbody id="detail-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="muted small">
+    Data from the <a href="https://developer.octopus.energy/" rel="noopener noreferrer">Octopus Energy API</a>. Not affiliated with Octopus Energy.
+  </footer>
+
+  <script src="compare.js"></script>
+</body>
+</html>

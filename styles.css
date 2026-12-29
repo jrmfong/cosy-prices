@@ -173,3 +173,27 @@ dialog label.inline { display: flex; gap: 6px; align-items: center; font-size: 1
 #refresh:disabled { opacity: .5; cursor: wait; }
 label.region-tag { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
 label.region-tag select { font-size: 14px; padding: 3px 6px; }
+
+/* Compare page */
+.h2 { font-size: 16px; margin: 0 0 8px; }
+.account-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 10px 0; }
+.account-form label { display: flex; flex-direction: column; gap: 3px; font-size: 14px; color: var(--ink-2); }
+.account-form #account { width: 140px; text-transform: uppercase; }
+.account-form #apikey { width: 300px; max-width: 70vw; }
+.security { margin: 6px 0; }
+.security ul { margin: 6px 0 0; padding-left: 20px; }
+.security li { margin-bottom: 4px; }
+.cmp-table td, .cmp-table th { font-size: 14px; vertical-align: top; }
+.cmp-table tr.mine td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.cmp-table tr.usage-row td { border-bottom: 2px solid var(--axis); }
+.cmp-table .cell-price { font-weight: 700; }
+.cmp-table .cell-sub { color: var(--ink-2); font-size: 12px; }
+.cmp-table .best { color: var(--ink); font-weight: 700; }
+.cmp-table td.is-best .cell-price { text-decoration: underline; text-decoration-color: var(--good); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.cmp-table .warn { color: var(--ink); }
+#cmp-chart { width: 100%; display: block; margin: 6px 0 10px; }
+#cmp-chart .cmp-bar { fill: var(--accent); }
+#cmp-chart .cmp-bar.mine { fill: var(--ink-2); }
+#cmp-chart .cmp-label { fill: var(--ink); font-size: 12px; }
+#cmp-chart .cmp-value { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.top-links { font-size: 14px; }

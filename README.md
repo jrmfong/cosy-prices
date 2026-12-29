@@ -7,6 +7,17 @@ A static website that shows live Cosy Octopus electricity rates for any UK regio
 - Has a chart and a list of the periods for today and tomorrow.
 - Has a switch between Cosy (variable) and Cosy 12M Fixed. The site remembers your choice.
 
+## Compare tariffs (compare.html)
+
+Enter your Octopus account number and API key. The page downloads your smart meter
+readings and shows what you would have paid on each tariff over the last week, month,
+3 months, 6 months and year. It can use the prices at the time, or today's prices.
+
+How the API key is protected:
+- It is sent only to `api.octopus.energy` over HTTPS. A strict Content Security Policy blocks every other connection, and there is no third-party code.
+- It is never saved (no cookies, no browser storage, never in the URL). The input is cleared at once, and the key is dropped after the readings download.
+- The page will not run inside another site's frame.
+
 ## Run locally
 
     python3 -m http.server 8000
