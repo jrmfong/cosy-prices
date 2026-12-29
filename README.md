@@ -16,6 +16,8 @@ readings and shows what you would have paid on each tariff over the last week, m
 How the API key is protected:
 - It is sent only to `api.octopus.energy` over HTTPS. A strict Content Security Policy blocks every other connection, and there is no third-party code.
 - It is never saved (no cookies, no browser storage, never in the URL). The input is cleared at once, and the key is dropped after the readings download.
+- Your browser's password manager can save the key if you agree. The website itself never stores it.
+- To show results after a refresh, the page saves the account number, meter number, tariff history and meter readings (never the key) in browser storage. "Clear saved data" deletes them.
 - The page will not run inside another site's frame.
 
 ## Run locally

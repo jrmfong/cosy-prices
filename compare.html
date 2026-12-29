@@ -22,17 +22,22 @@
     <section class="card">
       <h2 class="h2">Your Octopus account</h2>
       <p class="small muted">Get your API key from the <a href="https://octopus.energy/dashboard/new/accounts/personal-details/api-access/" target="_blank" rel="noopener noreferrer">API access page on the Octopus website</a> (you need to sign in). Only copy the key from that page.</p>
-      <form id="account-form" class="account-form" autocomplete="off" novalidate>
+      <form id="account-form" class="account-form" autocomplete="on" novalidate>
+        <!-- Lets password managers label the saved key. Not shown on screen. -->
+        <input class="visually-hidden" type="text" name="username" autocomplete="username" value="Octopus API key" readonly tabindex="-1" aria-hidden="true">
         <label>API key
-          <input id="apikey" name="apikey" type="password" placeholder="sk_live_…" maxlength="64" spellcheck="false" autocapitalize="off" autocomplete="off" data-lpignore="true" data-1p-ignore required>
+          <input id="apikey" name="password" type="password" placeholder="sk_live_…" maxlength="64" spellcheck="false" autocapitalize="off" autocomplete="current-password" required>
         </label>
         <button type="submit" class="primary" id="compare-btn">Compare</button>
+        <button type="button" id="clear-saved" hidden>Clear saved data</button>
       </form>
       <details class="security small">
         <summary>How your API key is protected</summary>
         <ul>
           <li>Your browser sends the key only to the Octopus API (<code>api.octopus.energy</code>), over HTTPS. It uses the key once to get a short-lived login token, finds your account number with it, then discards the token. The page's security policy blocks connections to any other site.</li>
-          <li>The key is never saved: not in cookies, browser storage or the address bar. The input box is cleared as soon as you select Compare. The page forgets the key once your usage has been downloaded.</li>
+          <li>This website never saves the key: not in cookies, browser storage or the address bar. The input box is cleared as soon as you select Compare. The page forgets the key once your usage has been downloaded.</li>
+          <li>Your browser's password manager can save the key for you, if you agree when it asks. The password manager keeps it encrypted, separate from this website, and fills it in only when you choose.</li>
+          <li>To show your results after a refresh, the page saves your account number, meter number, tariff history and half-hourly meter readings in this browser. It does not save the key. Select <b>Clear saved data</b> to delete them.</li>
           <li>This site has no server, analytics or third-party code. All of its code is public on GitHub, so anyone can check it.</li>
           <li>The key gives access to your Octopus account. Enter it only on a device you trust. If you think someone else has it, make a new key on the Octopus API access page. That stops the old key working at once.</li>
         </ul>

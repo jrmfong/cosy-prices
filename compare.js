@@ -283,6 +283,49 @@ function setStatus(msg, err = false) {
   $("status").classList.toggle("error", err);
 }
 
+const SAVE_KEY = "cosyCompareData.v1";
+
+// Save only what's needed to redraw the comparison. Never the key.
+function saveAccountData(data) {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      v: 1,
+      savedAt: data.savedAt,
+      accountNo: data.accountNo,
+      mpan: data.mpan,
+      agreements: data.agreements.map((a) => [a.code, a.from, a.to === Infinity ? null : a.to]),
+      readings: data.readings.map((r) => [r.t, r.kwh]),
+    }));
+    return true;
+  } catch {
+    return false; // storage full or blocked
+  }
+}
+
+function loadAccountData() {
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (!d || d.v !== 1 || !Array.isArray(d.readings)) return null;
+    return {
+      savedAt: d.savedAt,
+      accountNo: String(d.accountNo),
+      mpan: String(d.mpan),
+      agreements: d.agreements.map(([code, from, to]) => ({ code: String(code), from, to: to ?? Infinity })),
+      readings: d.readings.map(([t, kwh]) => ({ t, kwh })),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function clearSaved() {
+  localStorage.removeItem(SAVE_KEY);
+  result = null;
+  $("results").hidden = true;
+  $("clear-saved").hidden = true;
+  setStatus("Saved data deleted from this browser.");
+}
+
 async function run(key) {
   setStatus("Finding your account…");
   let account, accountNo;
@@ -300,7 +343,16 @@ async function run(key) {
     key = null; // the key is not needed after this point
   }
   if (!account.readings.length) throw new Error("No smart meter readings were found for the last year.");
+  const data = { ...account, accountNo, savedAt: Date.now() };
+  const saved = saveAccountData(data);
+  await build(data);
+  $("clear-saved").hidden = !saved;
+  if (!saved) setStatus("Couldn't save the results in this browser, so you'll need the key again after a refresh.");
+}
 
+// Works out the comparison from downloaded account data. Uses only public price data.
+async function build(account) {
+  const { accountNo } = account;
   const current = account.agreements.find((a) => a.from <= Date.now() && Date.now() < a.to) || account.agreements.at(-1);
   if (!current) throw new Error("No tariff agreement was found on this account.");
   const region = regionOf(current.code);
@@ -335,6 +387,7 @@ async function run(key) {
     products: products.filter((t) => pricesByCode[`E-1R-${t.product}-${region}`]),
     pricesByCode,
   };
+  result.savedAt = account.savedAt;
   setStatus("");
   render();
 }
@@ -381,6 +434,7 @@ function render() {
   $("results").hidden = false;
   const masked = `••••••••••${String(r.mpan).slice(-3)}`;
   $("meter-info").textContent = `Account A-••••${r.accountNo.slice(-4)} · meter ${masked} · region ${r.region} · current tariff ${r.current.code} · meter data up to ${fmtDate.format(noonOf(r.usage.lastDay))}`
+    + ` · readings downloaded ${fmtDate.format(r.savedAt)}`
     + (r.twoRate ? " · Two-rate (Economy 7) periods on your account aren't included in “Your tariff”." : "");
   $("basis-note").textContent = basis === "historic"
     ? "Uses each tariff's real prices on each day. A tariff that launched during the period can't be priced for that period."
@@ -469,12 +523,31 @@ $("account-form").addEventListener("submit", async (e) => {
     const k = key;
     key = null;
     await run(k);
+    // Ask the browser's password manager to offer saving the key (Chrome and Edge).
+    // Other browsers offer this from the form by themselves.
+    if (window.PasswordCredential && navigator.credentials?.store) {
+      navigator.credentials.store(new PasswordCredential({ id: "Octopus API key", name: "Octopus API key", password: k })).catch(() => {});
+    }
   } catch (err) {
     setStatus(err.message, true); // messages never contain the key
   } finally {
     btn.disabled = false;
   }
 });
+
+$("clear-saved").onclick = clearSaved;
+
+// Show saved results straight away after a refresh (no key needed).
+const savedData = loadAccountData();
+if (savedData) {
+  setStatus("Loading your saved results…");
+  build(savedData)
+    .then(() => {
+      $("clear-saved").hidden = false;
+      setStatus(`Showing saved results. To get newer meter readings, enter your API key and select Compare.`);
+    })
+    .catch((err) => setStatus(err.message, true));
+}
 
 let rt;
 window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => result && render(), 150); });
