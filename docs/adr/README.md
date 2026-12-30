@@ -18,8 +18,8 @@ Do not change the decision in an accepted record. If a decision changes, write a
 | [0002](0002-discover-tariffs-from-the-api.md) | Get tariff codes and price periods from the API | Accepted | 2026-12-29 |
 | [0003](0003-host-on-github-pages.md) | Host on GitHub Pages | Accepted | 2026-12-29 |
 | [0004](0004-appliance-optimiser-method.md) | Appliance optimiser method | Accepted | 2026-12-29 |
-| [0005](0005-api-key-handling.md) | Handling the customer's Octopus API key | Accepted | 2026-12-30 |
-| [0006](0006-tariff-comparison-pricing.md) | Tariff comparison pricing method | Accepted | 2026-12-30 |
+| [0005](0005-api-key-handling.md) | How the site uses the customer's Octopus API key | Accepted | 2026-12-30 |
+| [0006](0006-tariff-comparison-pricing.md) | How the tariff comparison calculates costs | Accepted | 2026-12-30 |
 | [0007](0007-browser-security-controls.md) | Browser security controls | Accepted | 2026-12-30 |
 | [0008](0008-use-of-octopus-api-and-legal-position.md) | Use of the Octopus API and legal position | Accepted | 2026-12-30 |
 | [0009](0009-separate-origin-for-the-tool.md) | Separate web origin for the tool | Proposed | 2026-12-30 |

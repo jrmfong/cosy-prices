@@ -5,35 +5,42 @@
 
 ## Context
 
-The compare page handles the customer's API key (ADR-0005). The main page is on the same origin, so a weakness on either page can be used against the other. GitHub Pages cannot send custom HTTP headers (ADR-0003).
+The compare page receives the customer's API key (ADR-0005). The main page has the same origin. Thus an attacker can use a weakness on one page against the other page. GitHub Pages cannot send custom HTTP headers (ADR-0003).
 
 A security review on 2026-12-30 found these risks:
 
 - The main page had no Content Security Policy.
-- Data loaded from `localStorage` (the appliance list and saved comparison results) was used without being checked. A tampered value could become code when inserted into the page.
-- The check on API request addresses used a text prefix match, not a parsed URL.
+- The site used data from `localStorage` without a check. This data is the list of appliances and the saved comparison results. A changed value could become code when the site put it into the page.
+- The check of API addresses compared the start of the text. It did not parse the URL.
 
 ## Decision
 
-1. **Content Security Policy as a `<meta>` tag on both pages:**
-   - **compare.html:** `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://api.octopus.energy; base-uri 'none'; form-action 'none'`. No inline scripts or styles.
-   - **index.html:** the same, except `style-src 'self' 'unsafe-inline'`, because the price colours use inline style attributes. Scripts are still limited to the site's own files.
-2. **No third-party code:** no analytics, CDN scripts, web fonts or other outside code.
-3. **Escape all inserted text:** every value from the API or storage that goes into `innerHTML` is escaped. Where possible, use `textContent` instead.
-4. **Check stored data:** check every field loaded from `localStorage` for type, range and pattern (appliances, plan, region, account number, MPAN, tariff codes, readings). Drop anything that fails.
-5. **Parse URLs before sending credentials:** parse each address with `new URL()`, and send credentials only if the origin is `https://api.octopus.energy`, the path starts with `/v1/`, and the address contains no user information.
-6. **Refuse framing:** the compare page clears itself and stops if `window.top !== window.self`, because `frame-ancestors` cannot be set with a `<meta>` tag.
-7. **Privacy settings:** `<meta name="referrer" content="no-referrer">`, and `rel="noopener noreferrer"` on outside links.
-8. **Mask identifiers:** show the account number and MPAN with most characters hidden.
+1. **Each page has a Content Security Policy in a `<meta>` tag.**
+   - **compare.html:** `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://api.octopus.energy; base-uri 'none'; form-action 'none'`. The page has no inline scripts and no inline styles.
+   - **index.html:** the same policy, but with `style-src 'self' 'unsafe-inline'`. The price colours use inline style attributes. The policy permits only the scripts of the site.
+2. **The site has no third-party code.** It has no analytics, CDN scripts, web fonts or other external code.
+3. **The site escapes all text that it puts into the page.** This includes all values from the API or from storage that go into `innerHTML`. Where possible, the site uses `textContent`.
+4. **The site does a check of all stored data.** Before it uses a field from `localStorage`, it does a check of the type, the range and the pattern. The site discards each field that is not correct. The check applies to these items:
+   - appliances
+   - the plan and the region
+   - the account number and the MPAN
+   - tariff codes and readings
+5. **The page parses each URL before it sends credentials.** It parses the address with `new URL()`. It sends credentials only if all these conditions are true:
+   - The origin is `https://api.octopus.energy`.
+   - The path starts with `/v1/`.
+   - The address contains no user information.
+6. **The compare page does not operate in a frame.** If `window.top !== window.self`, the page clears itself and stops. A `<meta>` tag cannot set `frame-ancestors`, so the page uses this JavaScript check.
+7. **Privacy settings.** Each page has `<meta name="referrer" content="no-referrer">`. External links have `rel="noopener noreferrer"`.
+8. **The site hides most of each identifier.** It shows only some characters of the account number and the MPAN.
 
 ## Consequences
 
-- If a script were injected, it could not load outside code or send data anywhere except the Octopus API.
-- Tests on 2026-12-30 confirmed that a planted HTML appliance name is shown as text, and that malformed stored data is rejected.
-- `'unsafe-inline'` for styles on the main page allows style injection there. This is lower risk, because scripts are still blocked. It could be removed by moving the colours into CSS classes.
-- Without HTTP headers, clickjacking protection depends on JavaScript, and there is no `Cross-Origin-Opener-Policy`. A same-origin page that opens the compare page in a new window could still reach into it (see ADR-0009).
-- Browser extensions with access to all sites can read any page. The site cannot prevent this.
+- If an attacker puts a script into the page, the script cannot load external code. It cannot send data to an address other than the Octopus API.
+- Tests on 2026-12-30 showed two results. The site shows an HTML appliance name as text. The site does not use stored data that has an incorrect format.
+- `'unsafe-inline'` for styles on the main page lets an attacker put styles into that page. This risk is lower, because the policy still blocks scripts. To remove this risk, move the colours into CSS classes.
+- Without HTTP headers, only JavaScript protects the page against clickjacking. Also, the site has no `Cross-Origin-Opener-Policy`. Thus a page on the same origin can open the compare page in a new window and get access to it (see ADR-0009).
+- A browser extension with access to all sites can read each page. The site cannot prevent this.
 
 ## Alternatives considered
 
-- **Move to a host that can send security headers:** this would add `frame-ancestors`, HSTS and `Cross-Origin-Opener-Policy`. Proposed in ADR-0009.
+- **Move to a host that can send security headers:** this adds `frame-ancestors`, HSTS and `Cross-Origin-Opener-Policy`. ADR-0009 proposes this change.

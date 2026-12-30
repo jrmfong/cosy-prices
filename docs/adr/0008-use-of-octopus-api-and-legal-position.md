@@ -3,43 +3,48 @@
 - **Status:** Accepted
 - **Date:** 2026-12-30
 
-> This record describes the owner's reading of Octopus Energy's published documents on 2026-12-30. It is not legal advice.
+> This record gives the owner's interpretation of the documents that Octopus Energy published on 2026-12-30. It is not legal advice.
 
 ## Context
 
-The site uses Octopus Energy's API and shows Octopus prices to the public. Before publishing, the owner checked which terms apply.
+The site uses the Octopus Energy API, and it shows Octopus prices to the public. Before the site went public, the owner examined the terms that apply.
 
-Documents checked on 2026-12-30:
+The owner examined these documents on 2026-12-30:
 
-- **Developer documentation** (`developer.octopus.energy`, which now redirects to `developer.oegb-kraken.energy`), including the REST API basics guide: it explains authentication and says requests must use HTTPS. It has **no terms of use, no rate limits, no rules for third-party apps, and no guidance on sharing API keys.**
-- **Policies page** (`octopus.energy/policies/`): it lists supply terms, smart and export tariff terms, the privacy policy and the website and app terms. **No API terms are listed.**
-- **Website and App terms of use** (`octopus.energy/policies/terms-of-use/`): written for Octopus's own website and apps, and they do not mention the API. Relevant clauses:
+- **Developer documentation** (`developer.octopus.energy`, which now sends visitors to `developer.oegb-kraken.energy`). This includes the REST API basics guide. The documentation tells how to log in, and it tells you to use HTTPS. It has **no terms of use, no rate limits, no rules for third-party apps, and no instructions about how to share API keys.**
+- **Policies page** (`octopus.energy/policies/`). This page has links to the supply terms and the tariff terms. It also has links to the privacy policy and the website and app terms. **It has no link to API terms.**
+- **Website and App terms of use** (`octopus.energy/policies/terms-of-use/`). These terms are for the Octopus website and apps. They do not mention the API. These clauses are important:
   - "You must not sell, licence, distribute or otherwise make available the content of our website" without "prior consent".
   - "You must not attempt to copy or modify any part of… our trademarks".
   - Octopus makes "no guarantee that the content… is accurate, complete or up to date".
-  - The terms are governed by the law of England and Wales.
-- **Privacy policy:** it does not mention the API, API keys or third-party apps.
+  - The law of England and Wales applies to the terms.
+- **Privacy policy.** It does not mention the API, API keys or third-party apps.
 
-Other independent tools use the same API openly, for example AgileBuddy and AgileAlert. This shows that Octopus tolerates such tools, not that it formally permits them.
+Other independent tools use the same API publicly, for example AgileBuddy and AgileAlert. This shows that Octopus accepts these tools. It does not show that Octopus gives formal permission.
 
 ## Decision
 
-- Use only data from the API. Do not copy content from the Octopus website.
-- Show only factual data (prices, time periods, standing charges). Do not use Octopus logos or brand design. Use the names "Octopus Energy" and tariff names only to describe the tariffs.
-- Say "Not affiliated with Octopus Energy" on every page.
-- Show an information-only notice on every page: not financial advice, the data may be wrong or out of date, users should check with Octopus before acting, and the owner accepts no responsibility for decisions made using the site.
-- Label comparison costs as estimates that exclude discounts and credits.
-- Do not charge for the site, and do not show advertising.
-- Keep customer data out of the owner's control (ADR-0001, ADR-0005). The site has no server, so the owner never receives other people's keys or meter readings. This keeps the owner out of most data-protection duties.
-- Remove the site, or change it, if Octopus asks.
+- The site uses only data from the API. It does not copy content from the Octopus website.
+- The site shows only factual data: prices, time periods and standing charges. It does not use Octopus logos or the Octopus brand design. It uses the names "Octopus Energy" and the tariff names only to identify the tariffs.
+- Each page says "Not affiliated with Octopus Energy".
+- Each page has a notice with these statements:
+  - The site is for information only.
+  - The site is not financial advice.
+  - The data can be incorrect or old.
+  - Users must check prices with Octopus before they make a decision.
+  - The owner accepts no responsibility for decisions that users make with the site.
+- The comparison page tells users that its costs are estimates. The costs do not include discounts or credits.
+- The site is free, and it shows no advertisements.
+- The owner does not get customer data (ADR-0001, ADR-0005). The site has no server, so the owner never gets the keys or the meter readings of other people. Thus most data-protection duties do not apply to the owner.
+- If Octopus asks, the owner will remove or change the site.
 
 ## Consequences
 
-- The legal position depends on Octopus's tolerance, not on a written permission. Octopus could object, for example under the "content" clause of the website terms.
-- If Octopus publishes API terms, review this record against them.
-- For more certainty, the owner can ask Octopus for written permission. This has not been done yet.
+- The site can operate because Octopus accepts it, not because of a written permission. Octopus can object. For example, Octopus can use the "content" clause of the website terms.
+- If Octopus publishes API terms, the owner must compare this record with those terms.
+- For more certainty, the owner can ask Octopus for written permission. The owner has not asked yet.
 
 ## Alternatives considered
 
-- **Ask Octopus for permission before publishing:** this gives the most certainty but delays a personal project. It is still an option.
-- **Keep the site private:** this avoids publishing Octopus data, but the owner could not use it from a phone without extra setup.
+- **Ask Octopus for permission before the site goes public:** this gives the most certainty. But it delays a personal project. The owner can still do this.
+- **Keep the site private:** then the site does not publish Octopus data. But the owner cannot use the site on a phone without more work.

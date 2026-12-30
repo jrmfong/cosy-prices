@@ -1,37 +1,44 @@
-# ADR-0006: Tariff comparison pricing method
+# ADR-0006: How the tariff comparison calculates costs
 
 - **Status:** Accepted
 - **Date:** 2026-12-30
 
 ## Context
 
-The idea of comparing tariffs against the customer's own smart meter data comes from the tariff comparison on [AgileBuddy](https://agilebuddy.uk/tools/comparison). AgileBuddy's method is not public, so the pricing method below was designed separately.
+The tariff comparison on [AgileBuddy](https://agilebuddy.uk/tools/comparison) uses the customer's own smart meter data. This site uses the same idea. AgileBuddy does not publish its method. Thus the method below is new.
 
-The comparison shows what the customer would have paid on other tariffs over the last week, month, 3 months, 6 months and year.
+The comparison shows what the customer would pay on other tariffs. It uses the last week, month, 3 months, 6 months and year.
 
-- Many tariffs launch partway through a comparison period. In December 2026, Cosy 12M Fixed, Octopus 12M Fixed and the current Tracker version had all launched in the previous few weeks.
-- Variable tariffs change price during the year. Agile changes every half hour. Tracker changes every day.
-- The two questions a customer asks are different: "What would I have paid?" and "What would I pay from now on?"
+- Many tariffs start during a comparison period. In December 2026, Cosy 12M Fixed, Octopus 12M Fixed and the current Tracker version were all less than one month old.
+- The prices of variable tariffs change during the year. The Agile price changes every half hour. The Tracker price changes every day.
+- A customer can ask two different questions: "What would I have paid?" and "What will I pay from now?"
 
 ## Decision
 
-- **Periods:** the last 7, 30, 91, 182 and 365 whole UK days, ending on the last full day of meter data. A full day has at least 46 half-hour readings, because a clock-change day has 46 or 50.
-- **Tariffs compared:** the customer's own tariff, Cosy, Cosy 12M Fixed, Flexible Octopus, Octopus 12M Fixed, Agile, Tracker, Go and Snug. Tariffs that need special equipment (a heat pump, an electric vehicle or storage heaters) are labelled.
-- **Two pricing methods, chosen with a switch:**
-  - **Prices at the time:** each half-hour reading is priced at the rate in force at that time. Standing charges are the charge in force on each day. If a tariff has no price for part of a period, it shows "Launched DATE" for that period, not a partial total.
-  - **Today's prices:** each reading is priced at today's rate for the same half hour of the day, and each day at today's standing charge. Agile and Tracker have no fixed daily pattern, so they always use the prices at the time.
-- **Your tariff:** priced from the customer's own tariff agreements, using the agreement in force at each half hour.
-- Only single-rate (`E-1R-`) tariffs are priced. Two-rate (Economy 7) agreements are left out, and the page says so.
-- Costs include VAT. Standing charges are counted for every day in the period. The page shows how many days have missing readings.
+- **Periods:** the comparison uses the last 7, 30, 91, 182 and 365 full UK days. Each period stops at the last full day of meter data. A full day has 46 or more half-hour readings. (A day when the clocks change has 46 or 50.)
+- **Tariffs:** the comparison shows these tariffs:
+  - the customer's own tariff
+  - Cosy, Cosy 12M Fixed, Flexible Octopus and Octopus 12M Fixed
+  - Agile and Tracker
+  - Go and Snug
+
+  The table tells the user which tariffs need special equipment: a heat pump, an electric vehicle or storage heaters.
+- **Two calculation methods.** The user selects one with a switch.
+  - **Prices at the time:** the comparison uses the rate that applied at the time of each half-hour reading. It uses the standing charge that applied on each day. If a tariff has no price for part of a period, the table shows "Launched DATE" for that period. It does not show a partial total.
+  - **Today's prices:** the comparison uses today's rate for the same half hour of the day. It uses today's standing charge for each day. Agile and Tracker have no fixed daily pattern. Thus they always use the prices at the time.
+- **The customer's own tariff:** the comparison uses the customer's tariff agreements. For each half hour, it uses the agreement that applied at that time.
+- The comparison calculates only single-rate (`E-1R-`) tariffs. It does not include two-rate (Economy 7) agreements. The page tells the user this.
+- The costs include VAT. The comparison adds the standing charge for each day in the period. The page shows the number of days with missing readings.
 
 ## Consequences
 
-- Both customer questions are answered, and each method is clearly labelled.
-- Tariffs that launched recently can only be compared for short periods with "Prices at the time".
-- Costs do not include discounts, Saving Sessions or other credits, so they can be different from real bills. The page says this.
-- Standing charges are counted on days with missing readings, but unit costs are not. This makes all totals lower than real bills. The effect is similar for every tariff, but not exactly the same, because the missing usage would have cost a different amount on each one. The page shows the number of missing days, so users can judge how much this matters.
+- The comparison answers the two questions of the customer. The page gives a clear name to each method.
+- With "Prices at the time", the comparison can show new tariffs only for short periods.
+- The costs do not include discounts, Saving Sessions or other credits. Thus they can be different from the real bills. The page tells the user this.
+- The comparison adds standing charges on days with missing readings. But it cannot add unit costs for those days. Thus all totals are lower than the real bills.
+- This difference is approximately the same for each tariff, but not exactly the same. The missing electricity use has a different cost on each tariff. The page shows the number of missing days. Thus users can see if the difference is important.
 
 ## Alternatives considered
 
-- **Use today's prices only:** this cannot price Agile or Tracker honestly.
-- **Estimate missing periods from the nearest known price:** rejected, because it would show figures that look exact but are guesses.
+- **Use only today's prices:** this method cannot give a correct cost for Agile or Tracker.
+- **Use the nearest known price for missing periods:** we did not use this method. The figures would look accurate, but they would be estimates.

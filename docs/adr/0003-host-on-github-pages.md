@@ -5,24 +5,24 @@
 
 ## Context
 
-The site is static (ADR-0001). The owner wants it on the internet so it can be used from a phone, at no cost, and updated with a git push.
+The site is static (ADR-0001). The owner wants the site on the internet, to use it on a phone. The owner wants no cost, and wants to update the site with a git push.
 
 ## Decision
 
-- Host the site on GitHub Pages from the `main` branch of the public repository `jrmfong/cosy-prices`. The site address is `https://jrmfong.github.io/cosy-prices/`.
-- Enforce HTTPS. Plain HTTP requests redirect to HTTPS.
-- Add a `.nojekyll` file, so GitHub publishes the files as they are, without processing them with Jekyll.
-- Write commits as the account's GitHub noreply address, so no personal email address appears in the public history.
+- GitHub Pages hosts the site from the `main` branch of the public repository `jrmfong/cosy-prices`. The site address is `https://jrmfong.github.io/cosy-prices/`.
+- HTTPS is mandatory. GitHub Pages sends each plain HTTP request to the HTTPS address.
+- The repository has a `.nojekyll` file. Thus GitHub publishes the files with no change. It does not use Jekyll on them.
+- The commits use the GitHub noreply address of the account. Thus no personal email address shows in the public history.
 
 ## Consequences
 
-- Free hosting with HTTPS, and automatic publishing about one minute after each push.
-- The repository must be public, because GitHub Pages on a free account needs a public repository. Anyone can read the code. This is acceptable, because the code contains no secrets, and it lets users check how their API key is handled.
-- GitHub Pages cannot send custom HTTP headers. Security policies must be set with `<meta>` tags, which cannot do everything. For example, `frame-ancestors`, `Cross-Origin-Opener-Policy` and HSTS preload are not available. See ADR-0007.
-- Anyone who can push to the repository can change the code that handles users' API keys. The GitHub account must be protected with two-factor authentication.
-- The site shares the origin `https://jrmfong.github.io` with the owner's other Pages site. See ADR-0009.
+- The site has free hosting with HTTPS. GitHub publishes each change approximately one minute after a push.
+- The repository must be public, because GitHub Pages on a free account needs a public repository. Thus anyone can read the code. This is acceptable, because the code contains no secrets. Also, users can see how the site uses their API key.
+- GitHub Pages cannot send custom HTTP headers. Thus the site sets its security policies with `<meta>` tags. `<meta>` tags cannot set all policies. For example, they cannot set `frame-ancestors`, `Cross-Origin-Opener-Policy` or HSTS preload. See ADR-0007.
+- A person who can push to the repository can change the code that uses the API keys of users. Thus the GitHub account must use two-factor authentication.
+- The site and the owner's other Pages site have the same origin, `https://jrmfong.github.io`. See ADR-0009.
 
 ## Alternatives considered
 
-- **Cloudflare Pages, Netlify:** these also offer free static hosting, and they can send custom security headers. Not chosen at first because the owner already uses GitHub. ADR-0009 proposes looking at this again.
-- **A server or cloud VM:** not needed for a static site, and it adds cost and maintenance.
+- **Cloudflare Pages or Netlify:** these services also give free hosting for static sites, and they can send custom security headers. The owner did not use them at first, because the owner already uses GitHub. ADR-0009 proposes these services again.
+- **A server or a cloud VM:** a static site does not need a server. Also, a server adds cost and maintenance.

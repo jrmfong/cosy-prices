@@ -5,28 +5,33 @@
 
 ## Context
 
-- The site is served from `https://jrmfong.github.io/cosy-prices/` (ADR-0003). The owner's blog is served from `https://jrmfong.github.io/`. Browsers treat both as **one origin**.
-- Code on the same origin can read the same `localStorage` (the saved meter readings and appliance list). It can also open the compare page in a new window and reach into it, for example to read the API key as it is typed.
-- Password managers may offer the saved "Octopus API key" on any page of the origin.
-- The blog is built with Astro and npm packages through GitHub Actions. On 2026-12-30 it loaded no outside scripts, so there is no active risk. But a compromised package, build step or future blog change would run on the same origin as the compare page.
+- GitHub Pages serves this site from `https://jrmfong.github.io/cosy-prices/` (ADR-0003). It serves the owner's blog from `https://jrmfong.github.io/`. Browsers use **one origin** for the two sites.
+- Code on the same origin can read the same `localStorage`. This includes the saved meter readings and the list of appliances.
+- Code on the same origin can also open the compare page in a new window and get access to it. For example, the code can read the API key when the user types it.
+- Password managers can show the saved "Octopus API key" on each page of the origin.
+- GitHub Actions builds the blog with Astro and npm packages. On 2026-12-30, the blog loaded no external scripts. Thus there was no active risk. But a bad package, build step or future blog change would run on the same origin as the compare page.
 - GitHub Pages cannot send `frame-ancestors`, `Cross-Origin-Opener-Policy` or other security headers (ADR-0007).
 
 ## Proposed decision
 
-Move the tool to its own origin, by one of these:
+Move the tool to its own origin. There are two options:
 
-1. **A custom subdomain** (for example `cosy.example.co.uk`) pointing at GitHub Pages for this repository. This separates the origin but still cannot send security headers.
-2. **Cloudflare Pages or Netlify** on its own `*.pages.dev` or `*.netlify.app` address, or a custom subdomain. This separates the origin, and these hosts can send real headers: `Content-Security-Policy` including `frame-ancestors 'none'`, `Cross-Origin-Opener-Policy: same-origin`, `Strict-Transport-Security` and `X-Content-Type-Options: nosniff`.
+1. **A custom subdomain** (for example `cosy.example.co.uk`). The subdomain points to GitHub Pages for this repository. This gives a separate origin. But GitHub Pages still cannot send security headers.
+2. **Cloudflare Pages or Netlify**, on its own `*.pages.dev` or `*.netlify.app` address, or on a custom subdomain. This gives a separate origin. Also, these hosts can send real headers:
+   - `Content-Security-Policy`, with `frame-ancestors 'none'`
+   - `Cross-Origin-Opener-Policy: same-origin`
+   - `Strict-Transport-Security`
+   - `X-Content-Type-Options: nosniff`
 
-Option 2 is recommended.
+We recommend option 2.
 
-## Consequences if accepted
+## Consequences if the owner accepts this decision
 
-- The blog can no longer read the tool's stored data or reach into its pages.
-- Security headers replace the JavaScript-only frame protection.
-- The site address changes. Bookmarks, home-screen icons, saved results and password manager entries are linked to the old address, and must be set up again.
-- Option 2 adds a second hosting account to look after.
+- The blog cannot read the stored data of the tool. It cannot get access to the pages of the tool.
+- Security headers replace the JavaScript frame check.
+- The site address changes. Bookmarks, home-screen icons, saved results and password manager entries use the old address. The user must make them again.
+- With option 2, the owner must maintain a second hosting account.
 
-## Until a decision is made
+## Until the owner makes a decision
 
-Accept the risk. Keep the blog free of third-party scripts, and keep two-factor authentication on the GitHub account.
+The owner accepts the risk. The blog must not use third-party scripts. The GitHub account must use two-factor authentication.

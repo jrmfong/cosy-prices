@@ -5,34 +5,40 @@
 
 ## Context
 
-The design follows the optimiser on [AgileBuddy](https://agilebuddy.uk/tools/optimiser), an independent site for Octopus customers. That includes the "Preferred", "Best (<6h)", "Best (<12h)" and "Best" results, the allowed time slots, and delay timers that count to the start or the finish. The code was written separately.
+The design uses ideas from the optimiser on [AgileBuddy](https://agilebuddy.uk/tools/optimiser), an independent site for Octopus customers. These ideas are:
 
-The owner wants to know how many hours to delay starting the washing machine and dishwasher so they run at the lowest cost. Both appliances take 4 hours per cycle.
+- the "Preferred", "Best (<6h)", "Best (<12h)" and "Best" results
+- the allowed time slots
+- delay timers that count to the start or to the end of the cycle
 
-- Appliance delay timers usually work in whole hours, counted from when you press start. Some timers count to the start of the cycle, some to the end.
-- A 4-hour cycle cannot fit fully inside a 3-hour Cosy window, so part of a run is often at a higher rate.
-- Some appliances should only run at certain times of day (for example, not during the morning).
+The code is new.
+
+The owner wants to know the delay that gives the lowest cost for the washing machine and the dishwasher. One cycle of each appliance takes 4 hours.
+
+- Usually, the delay timer of an appliance uses whole hours. The delay starts when you push the start button. Some timers count to the start of the cycle. Other timers count to the end.
+- A 4-hour cycle cannot fully fit in a 3-hour Cosy window. Thus, part of the run often has a higher price.
+- Some appliances must run only at some times of the day. For example, a user can prevent runs during the morning.
 
 ## Decision
 
-- Try every whole-hour delay from 0 up to the appliance's maximum delay, counted from the current time. For timers that count to the end, start from the smallest delay that is not shorter than the run time.
-- For each option, work out a **time-weighted average price** over the whole run, from the published price periods. Leave out any option that runs past the last published price.
-- Show four results for each appliance:
-  - **Preferred:** the cheapest option that is fully inside the allowed times of day. The allowed times are checked every 5 minutes through the run.
-  - **Best (<6h)** and **Best (<12h):** the cheapest option with a delay of up to 6 or 12 hours, ignoring allowed times.
-  - **Best:** the cheapest option up to the maximum delay, ignoring allowed times.
-- If two options cost the same, choose the earlier one.
-- Show the result as "Delay start by N hours", with the clock times. If the user enters a power rating in kW, also show the cost and the saving compared with starting now.
-- Save the appliance list in the browser's `localStorage`. Check every saved field before use (see ADR-0007).
+- The optimiser tries each whole-hour delay, from 0 hours to the maximum delay of the appliance. Each delay starts at the current time. If the timer counts to the end, the smallest delay is the run time.
+- For each option, the optimiser calculates the **time-weighted average price** for the full run. It uses the published price periods. If a run continues after the last published price, the optimiser does not use that option.
+- The optimiser shows four results for each appliance:
+  - **Preferred:** the lowest-cost option that is fully in the allowed times of day. The optimiser does a check of the allowed times at 5-minute intervals during the run.
+  - **Best (<6h)** and **Best (<12h):** the lowest-cost option with a delay of not more than 6 or 12 hours. These results do not use the allowed times.
+  - **Best:** the lowest-cost option up to the maximum delay. This result does not use the allowed times.
+- If two options have the same cost, the optimiser uses the earlier option.
+- The optimiser shows the result as "Delay start by N hours", with the clock times. If the user gives a power in kW, it also shows the cost. It also shows the saving, compared with a start now.
+- The site keeps the list of appliances in `localStorage`. It does a check of each saved field before it uses the field (see ADR-0007).
 
 ## Consequences
 
-- The advice matches how real appliance timers are set.
-- The delay depends on the time the page is viewed. The user must set the timer soon after looking.
-- The cost assumes the appliance uses the same power for the whole cycle. Real appliances use most of their power while heating, so the actual cost can be different.
-- The appliance list is kept separately in each browser.
+- The result agrees with the controls on real appliance timers.
+- The delay changes with the time when the user looks at the page. Thus the user must set the timer soon after they look.
+- The cost calculation uses the same power for the full cycle. Real appliances use most of their power when they heat water. Thus the real cost can be different.
+- Each browser keeps its own list of appliances.
 
 ## Alternatives considered
 
-- **Delays in 30-minute steps:** more exact, but most appliance timers cannot be set like this.
-- **Model each appliance's power use over its cycle:** more accurate, but it needs data that most users do not have.
+- **Delays in 30-minute steps:** these are more accurate. But you cannot set most appliance timers in this way.
+- **A model of the power that each appliance uses during its cycle:** this is more accurate. But most users do not have the necessary data.

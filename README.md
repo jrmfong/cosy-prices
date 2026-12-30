@@ -1,44 +1,75 @@
 # Cosy Prices
 
-A static website that shows live Cosy Octopus electricity rates for any UK region. South East England (region J) is the default.
+Cosy Prices is a static website. It shows live Cosy Octopus electricity rates for each UK region. The default region is South East England (region J).
 
-- Shows the rate now, the next rate, and the next Cosy window with a countdown.
-- Shows today's Cosy, Standard and Peak rates and the standing charge.
-- Has a chart and a list of the periods for today and tomorrow.
-- Has a switch between Cosy (variable) and Cosy 12M Fixed. The site remembers your choice.
+Website: https://jrmfong.github.io/cosy-prices/
 
-## Compare tariffs (compare.html)
+## Features
 
-Enter your Octopus API key (the page finds your account number from it). Get the key from https://octopus.energy/dashboard/new/accounts/personal-details/api-access/ (sign-in needed). The page downloads your smart meter
-readings and shows what you would have paid on each tariff over the last week, month,
-3 months, 6 months and year. It can use the prices at the time, or today's prices.
+### Prices (index.html)
 
-How the API key is protected:
-- It is sent only to `api.octopus.energy` over HTTPS. A strict Content Security Policy blocks every other connection, and there is no third-party code.
-- It is never saved (no cookies, no browser storage, never in the URL). The input is cleared at once, and the key is dropped after the readings download.
-- Your browser's password manager can save the key if you agree. The website itself never stores it.
-- To show results after a refresh, the page saves the account number, meter number, tariff history and meter readings (never the key) in browser storage. "Clear saved data" deletes them.
-- The page will not run inside another site's frame.
+- The rate now, the next rate, and the next Cosy window with a countdown.
+- Today's Cosy, Standard and Peak rates, and the standing charge.
+- A chart and a list of the price periods for today and tomorrow.
+- A switch for Cosy (variable) or Cosy 12M Fixed, and a list of regions. The site keeps your choices.
 
-## Run locally
+### Appliance optimiser (index.html)
 
-    python3 -m http.server 8000
-    # open http://localhost:8000
+The optimiser tells you how many hours to delay the start of an appliance, to get the lowest cost. For each appliance, you set:
 
-## Deploy
+- the run time
+- the power (optional, for a cost estimate)
+- whether the delay timer counts to the start or to the end of the cycle
+- the maximum delay
+- the times of day when the appliance can run
 
-Upload `index.html`, `styles.css` and `app.js` to any static host. There is no build step.
+The site keeps your list of appliances in your browser.
+
+### Tariff comparison (compare.html)
+
+The comparison shows what you would pay on each tariff, for your own electricity use. It uses the periods: last week, last month, last 3 months, last 6 months and last year. It can use the prices at the time, or today's prices.
+
+To use the comparison:
+
+1. Sign in to your Octopus account.
+2. Copy your API key from https://octopus.energy/dashboard/new/accounts/personal-details/api-access/.
+3. Paste the key on the comparison page, and select **Compare**.
+
+The page finds your account number from the key. Then it downloads your smart meter readings.
+
+## How the site protects your API key
+
+- The page sends the key only to `api.octopus.energy`, over HTTPS. A strict Content Security Policy blocks all other connections. The site has no third-party code.
+- The site never saves the key. It does not put the key in cookies, browser storage or the URL. The page clears the input box at once. It discards the key after the readings download.
+- Your browser's password manager can save the key, if you agree. The password manager keeps the key, not the website.
+- The page saves the account number, meter number, tariff history and meter readings in browser storage. It does this to show your results after a refresh. It does not save the key. **Clear saved data** deletes this data.
+- The page does not operate inside the frame of another site.
+
+## Run the site on your computer
+
+1. Open a terminal in this folder.
+2. Run this command:
+
+       python3 -m http.server 8000
+
+3. Open http://localhost:8000 in a browser.
+
+## Publish the site
+
+Upload all the files in this folder to a static web host. The site has no build step.
+
+The site uses these files: `index.html`, `compare.html`, `styles.css`, `app.js`, `optimiser.js`, `compare.js`, `site.webmanifest`, `favicon.svg` and the PNG icon files.
 
 ## Notes
 
-- The site gets the newest Cosy products from the Octopus API, so it picks up new product versions automatically.
-- The fixed-plan prices are the current offer. If you fixed earlier, your locked-in prices may be different.
-- Choose your region from the drop-down. The site remembers your choice. To change the default region, edit `DEFAULT_REGION` at the top of `app.js`.
+- The site gets the newest Cosy products from the Octopus API. When Octopus releases a new product version, the site uses it automatically.
+- The fixed-plan prices are the current offer. If you fixed your prices before, your prices can be different.
+- To change the default region, edit `DEFAULT_REGION` at the top of `app.js`.
 
 ## Credits
 
-Inspired by [AgileBuddy](https://agilebuddy.uk/), an independent site for Octopus Energy customers. The ideas for the appliance optimiser (its result columns, allowed time slots and start or finish delay timers) and the tariff comparison come from AgileBuddy's tools. The code in this repository was written separately and does not copy AgileBuddy's code.
+This site uses ideas from [AgileBuddy](https://agilebuddy.uk/), an independent site for Octopus Energy customers. The ideas for the appliance optimiser and the tariff comparison come from AgileBuddy's tools. These ideas include the result columns, the allowed time slots and the start or finish delay timers. The code in this repository is new. It does not copy AgileBuddy's code.
 
 ## Design decisions
 
-The important decisions about this site, and the reasons for them, are recorded as architecture decision records in [docs/adr](docs/adr/README.md).
+The architecture decision records in [docs/adr](docs/adr/README.md) give the important decisions about this site, and the reasons for them.

@@ -27,7 +27,7 @@
   <main>
     <section class="card">
       <h2 class="h2">Your Octopus account</h2>
-      <p class="small muted">Get your API key from the <a href="https://octopus.energy/dashboard/new/accounts/personal-details/api-access/" target="_blank" rel="noopener noreferrer">API access page on the Octopus website</a> (you need to sign in). Only copy the key from that page.</p>
+      <p class="small muted">Get your API key from the <a href="https://octopus.energy/dashboard/new/accounts/personal-details/api-access/" target="_blank" rel="noopener noreferrer">API access page on the Octopus website</a>. You must sign in. Copy the key only from that page.</p>
       <form id="account-form" class="account-form" autocomplete="on" novalidate>
         <!-- Lets password managers label the saved key. Not shown on screen. -->
         <input class="visually-hidden" type="text" name="username" autocomplete="username" value="Octopus API key" readonly tabindex="-1" aria-hidden="true">
@@ -38,14 +38,14 @@
         <button type="button" id="clear-saved" hidden>Clear saved data</button>
       </form>
       <details class="security small">
-        <summary>How your API key is protected</summary>
+        <summary>How this site protects your API key</summary>
         <ul>
-          <li>Your browser sends the key only to the Octopus API (<code>api.octopus.energy</code>), over HTTPS. It uses the key once to get a short-lived login token, finds your account number with it, then discards the token. The page's security policy blocks connections to any other site.</li>
-          <li>This website never saves the key: not in cookies, browser storage or the address bar. The input box is cleared as soon as you select Compare. The page forgets the key once your usage has been downloaded.</li>
-          <li>Your browser's password manager can save the key for you, if you agree when it asks. The password manager keeps it encrypted, separate from this website, and fills it in only when you choose.</li>
-          <li>To show your results after a refresh, the page saves your account number, meter number, tariff history and half-hourly meter readings in this browser. It does not save the key. Select <b>Clear saved data</b> to delete them.</li>
-          <li>This site has no server, analytics or third-party code. All of its code is public on GitHub, so anyone can check it.</li>
-          <li>The key gives access to your Octopus account. Enter it only on a device you trust. If you think someone else has it, make a new key on the Octopus API access page. That stops the old key working at once.</li>
+          <li>Your browser sends the key only to the Octopus API (<code>api.octopus.energy</code>), over HTTPS. The page uses the key one time to get a short-lived login token. It uses the token to find your account number. Then it discards the token. The security policy of the page blocks connections to all other sites.</li>
+          <li>This website never saves the key. It does not put the key in cookies, browser storage or the address bar. When you select Compare, the page clears the input box immediately. After your usage data downloads, the page discards the key.</li>
+          <li>Your browser's password manager can save the key, if you agree. The password manager keeps the key encrypted, separately from this website. It enters the key only when you tell it to.</li>
+          <li>The page saves your account number, meter number, tariff history and half-hourly meter readings in this browser. It does this to show your results after a refresh. It does not save the key. To delete this data, select <b>Clear saved data</b>.</li>
+          <li>This site has no server, no analytics and no third-party code. All of its code is public on GitHub. Anyone can examine it.</li>
+          <li>The key gives access to your Octopus account. Enter the key only on a device that you trust. If you think that another person has your key, make a new key on the Octopus API access page. The old key then stops immediately.</li>
         </ul>
       </details>
       <p id="status" class="status" role="status"></p>
@@ -68,7 +68,7 @@
             <tbody id="cmp-body"></tbody>
           </table>
         </div>
-        <p class="small muted">Costs include VAT and standing charges. They don't include discounts, Saving Sessions or other credits, so they may differ a little from your bills. Each total covers whole days, up to the last full day of meter data.</p>
+        <p class="small muted">The costs include VAT and standing charges. They do not include discounts, Saving Sessions or other credits. Thus they can be slightly different from your bills. Each total is for full days, up to the last full day of meter data.</p>
       </section>
 
       <section class="card">
@@ -89,8 +89,8 @@
 
   <footer class="muted small">
     Data from the <a href="https://developer.octopus.energy/" rel="noopener noreferrer">Octopus Energy API</a>. Not affiliated with Octopus Energy.
-    <p class="disclaimer"><b>For information only.</b> This site is not financial advice. Prices and costs come from Octopus Energy's API and may be wrong, incomplete or out of date. Check prices with Octopus before you change tariff or make other decisions. The site owner accepts no responsibility for decisions made using this site. "Octopus Energy" and tariff names belong to Octopus Energy Ltd. They are used here only to describe its tariffs.</p>
-    <p class="disclaimer">Inspired by <a href="https://agilebuddy.uk/" target="_blank" rel="noopener noreferrer">AgileBuddy</a>, an independent site for Octopus customers. The optimiser and tariff comparison ideas come from its tools. The code here was written separately.</p>
+    <p class="disclaimer"><b>For information only.</b> This site is not financial advice. The prices and costs come from the Octopus Energy API. They can be incorrect, incomplete or old. Check the prices with Octopus before you change tariff or make other decisions. The site owner accepts no responsibility for decisions that you make with this site. "Octopus Energy" and the tariff names belong to Octopus Energy Ltd. This site uses them only to identify the tariffs.</p>
+    <p class="disclaimer">This site uses ideas from <a href="https://agilebuddy.uk/" target="_blank" rel="noopener noreferrer">AgileBuddy</a>, an independent site for Octopus customers. The ideas for the optimiser and the tariff comparison come from its tools. The code of this site is new.</p>
   </footer>
 
   <script src="compare.js"></script>

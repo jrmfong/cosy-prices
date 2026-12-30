@@ -69,7 +69,7 @@
         <svg id="chart" role="img" aria-label="Chart of Cosy rates for today and tomorrow"></svg>
         <div id="tooltip" class="tooltip" hidden></div>
       </div>
-      <p class="muted small">Tomorrow's rates usually appear in the afternoon. Times are UK time.</p>
+      <p class="muted small">Usually, Octopus publishes the rates for tomorrow in the afternoon. All times are UK times.</p>
     </section>
 
     <section class="hero">
@@ -88,7 +88,7 @@
           <tbody id="opt-body"></tbody>
         </table>
       </div>
-      <p class="muted small">Delays are in whole hours, to match appliance delay timers. "Preferred" keeps the whole run inside your allowed times. The other columns ignore them. Prices are averaged over the run time.</p>
+      <p class="muted small">The delays are in whole hours, because appliance delay timers use whole hours. "Preferred" keeps the full run in your allowed times. The other columns do not use the allowed times. Each price is the average price for the full run.</p>
     </section>
 
     <dialog id="appliance-dialog">
@@ -96,7 +96,7 @@
         <h3 id="dialog-title">Add appliance</h3>
         <label>Name <input name="name" required maxlength="40" placeholder="Washing machine"></label>
         <label>Run time (hours) <input name="duration" type="number" min="0.25" max="24" step="0.25" value="2" required></label>
-        <label>Power (kW, optional) <input name="power" type="number" min="0" max="50" step="0.1" placeholder="for a cost estimate"></label>
+        <label>Power (kW, optional) <input name="power" type="number" min="0" max="50" step="0.1" placeholder="to estimate the cost"></label>
         <fieldset>
           <legend>Delay timer counts to</legend>
           <label class="inline"><input type="radio" name="mode" value="start" checked> Start</label>
@@ -120,9 +120,9 @@
 
   <footer class="muted small">
     Data from the public <a href="https://developer.octopus.energy/" target="_blank" rel="noopener noreferrer">Octopus Energy API</a>.
-    Tariff: <span id="product-code">–</span>. Fixed-plan prices are the current offer; if you fixed earlier, your locked-in prices may differ. Not affiliated with Octopus Energy.
-    <p class="disclaimer"><b>For information only.</b> This site is not financial advice. Prices and costs come from Octopus Energy's API and may be wrong, incomplete or out of date. Check prices with Octopus before you change tariff or make other decisions. The site owner accepts no responsibility for decisions made using this site. "Octopus Energy" and tariff names belong to Octopus Energy Ltd. They are used here only to describe its tariffs.</p>
-    <p class="disclaimer">Inspired by <a href="https://agilebuddy.uk/" target="_blank" rel="noopener noreferrer">AgileBuddy</a>, an independent site for Octopus customers. The optimiser and tariff comparison ideas come from its tools. The code here was written separately.</p>
+    Tariff: <span id="product-code">–</span>. The fixed-plan prices are the current offer. If you fixed your prices before, your prices can be different. Not affiliated with Octopus Energy.
+    <p class="disclaimer"><b>For information only.</b> This site is not financial advice. The prices and costs come from the Octopus Energy API. They can be incorrect, incomplete or old. Check the prices with Octopus before you change tariff or make other decisions. The site owner accepts no responsibility for decisions that you make with this site. "Octopus Energy" and the tariff names belong to Octopus Energy Ltd. This site uses them only to identify the tariffs.</p>
+    <p class="disclaimer">This site uses ideas from <a href="https://agilebuddy.uk/" target="_blank" rel="noopener noreferrer">AgileBuddy</a>, an independent site for Octopus customers. The ideas for the optimiser and the tariff comparison come from its tools. The code of this site is new.</p>
   </footer>
 
   <script src="app.js"></script>

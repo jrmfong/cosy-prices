@@ -66,9 +66,9 @@ async function getJSON(url, key = null) {
   const headers = { Accept: "application/json" };
   if (key) headers.Authorization = `Basic ${btoa(`${key}:`)}`;
   const r = await fetch(url, { headers, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", redirect: "error" });
-  if (r.status === 401 || r.status === 403) throw new Error("Octopus did not accept this API key and account number.");
-  if (r.status === 404) throw new Error("Not found. Check the account number.");
-  if (!r.ok) throw new Error(`The Octopus API returned an error (HTTP ${r.status}). Try again later.`);
+  if (r.status === 401 || r.status === 403) throw new Error("Octopus did not accept this API key.");
+  if (r.status === 404) throw new Error("Octopus did not find the account.");
+  if (!r.ok) throw new Error(`The Octopus API sent an error (HTTP ${r.status}). Try again later.`);
   return r.json();
 }
 
@@ -101,11 +101,11 @@ async function graphql(query, variables, token = null) {
   const headers = { "Content-Type": "application/json", Accept: "application/json" };
   if (token) headers.Authorization = token;
   const r = await fetch(url, { method: "POST", headers, body: JSON.stringify({ query, variables }), cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", redirect: "error" });
-  if (!r.ok) throw new Error(`The Octopus API returned an error (HTTP ${r.status}). Try again later.`);
+  if (!r.ok) throw new Error(`The Octopus API sent an error (HTTP ${r.status}). Try again later.`);
   const d = await r.json();
   if (d.errors?.length) {
     const auth = d.errors.some((e) => /auth/i.test(e.extensions?.errorDescription || e.message || ""));
-    throw new Error(auth ? "Octopus did not accept this API key. Copy it again from the API access page." : "The Octopus API returned an error. Try again later.");
+    throw new Error(auth ? "Octopus did not accept this API key. Copy the key again from the API access page." : "The Octopus API sent an error. Try again later.");
   }
   return d.data;
 }
@@ -119,7 +119,7 @@ async function findAccountNumbers(key) {
   try {
     const v = await graphql("query { viewer { accounts { number } } }", {}, token);
     const numbers = (v?.viewer?.accounts || []).map((a) => a.number).filter((n) => /^A-[0-9A-Z]{8}$/.test(n));
-    if (!numbers.length) throw new Error("No accounts were found for this API key.");
+    if (!numbers.length) throw new Error("Octopus found no accounts for this API key.");
     return numbers;
   } finally {
     token = null;
@@ -131,9 +131,9 @@ async function downloadAccount(accountNo, key) {
   const props = acct.properties || [];
   const prop = props.find((p) => !p.moved_out_at) || props.at(-1);
   const mp = (prop?.electricity_meter_points || []).find((m) => !m.is_export);
-  if (!mp) throw new Error("No electricity import meter was found on this account.");
+  if (!mp) throw new Error("This account has no electricity import meter.");
   const serials = (mp.meters || []).map((m) => m.serial_number).filter(Boolean);
-  if (!serials.length) throw new Error("No smart meter was found for this electricity supply.");
+  if (!serials.length) throw new Error("This electricity supply has no smart meter.");
 
   const agreements = (mp.agreements || []).map((a) => ({
     code: a.tariff_code,
@@ -229,7 +229,7 @@ function prepareUsage(readings) {
   // Last full day: at least 46 half hours (a clock-change day has 46 or 50).
   const today = fmtDayKey.format(Date.now());
   const full = [...perDay].filter(([d, n]) => n >= 46 && d < today).map(([d]) => d).sort();
-  if (!full.length) throw new Error("There isn't a full day of smart meter data yet.");
+  if (!full.length) throw new Error("There is not a full day of smart meter data yet.");
   return { lastDay: full.at(-1), perDay };
 }
 
@@ -331,7 +331,7 @@ function clearSaved() {
   result = null;
   $("results").hidden = true;
   $("clear-saved").hidden = true;
-  setStatus("Saved data deleted from this browser.");
+  setStatus("The page deleted the saved data from this browser.");
 }
 
 async function run(key) {
@@ -350,21 +350,21 @@ async function run(key) {
   } finally {
     key = null; // the key is not needed after this point
   }
-  if (!account.readings.length) throw new Error("No smart meter readings were found for the last year.");
+  if (!account.readings.length) throw new Error("Octopus has no smart meter readings for the last year.");
   const data = { ...account, accountNo, savedAt: Date.now() };
   const saved = saveAccountData(data);
   await build(data);
   $("clear-saved").hidden = !saved;
-  if (!saved) setStatus("Couldn't save the results in this browser, so you'll need the key again after a refresh.");
+  if (!saved) setStatus("The page cannot save the results in this browser. After a refresh, you must enter the key again.");
 }
 
 // Works out the comparison from downloaded account data. Uses only public price data.
 async function build(account) {
   const { accountNo } = account;
   const current = account.agreements.find((a) => a.from <= Date.now() && Date.now() < a.to) || account.agreements.at(-1);
-  if (!current) throw new Error("No tariff agreement was found on this account.");
+  if (!current) throw new Error("This account has no tariff agreement.");
   const region = regionOf(current.code);
-  if (!region) throw new Error("Couldn't work out your region from your tariff.");
+  if (!region) throw new Error("The page cannot find your region from your tariff.");
 
   setStatus("Downloading tariff prices…");
   const usage = prepareUsage(account.readings);
@@ -415,7 +415,7 @@ function computeRows() {
     const prices = r.pricesByCode[curCode];
     mine = prices
       ? { name: "Your tariff", note: "Your current tariff at today's prices", pricer: curTariff?.dynamic ? historicPricer(prices) : todayPricer(prices) }
-      : { name: "Your tariff", note: "Prices for your tariff aren't published", pricer: null };
+      : { name: "Your tariff", note: "Octopus does not publish the prices for your tariff", pricer: null };
   }
   rows.push({ ...mine, mine: true });
 
@@ -425,7 +425,7 @@ function computeRows() {
     const useHistoric = basis === "historic" || t.dynamic;
     rows.push({
       name: t.name,
-      note: [t.note, t.dynamic && basis === "today" ? "Uses the actual past prices" : ""].filter(Boolean).join(" · "),
+      note: [t.note, t.dynamic && basis === "today" ? "Uses the real past prices" : ""].filter(Boolean).join(" · "),
       launched: firstPrice,
       pricer: useHistoric ? historicPricer(prices) : todayPricer(prices),
     });
@@ -443,10 +443,10 @@ function render() {
   const masked = `••••••••••${String(r.mpan).slice(-3)}`;
   $("meter-info").textContent = `Account A-••••${r.accountNo.slice(-4)} · meter ${masked} · region ${r.region} · current tariff ${r.current.code} · meter data up to ${fmtDate.format(noonOf(r.usage.lastDay))}`
     + ` · readings downloaded ${fmtDate.format(r.savedAt)}`
-    + (r.twoRate ? " · Two-rate (Economy 7) periods on your account aren't included in “Your tariff”." : "");
+    + (r.twoRate ? " · “Your tariff” does not include the two-rate (Economy 7) periods on your account." : "");
   $("basis-note").textContent = basis === "historic"
-    ? "Uses each tariff's real prices on each day. A tariff that launched during the period can't be priced for that period."
-    : "Uses today's prices for every day, to show what the same usage would cost from now on. Agile and Tracker change every day, so they use their real past prices.";
+    ? "This method uses the real price of each tariff on each day. If a tariff started during a period, the page cannot calculate a cost for that period."
+    : "This method uses today's prices for each day. It shows what the same electricity use will cost from now. Agile and Tracker prices change every day. Thus they use their real past prices.";
 
   const rows = computeRows();
   $("cmp-head").innerHTML = `<tr><th>Tariff</th>${r.periods.map((p) => `<th>${esc(p.label)}</th>`).join("")}</tr>`;
@@ -487,7 +487,7 @@ function renderDetail(rows) {
   $("detail-body").innerHTML = list.map(({ row, c }) => `<tr class="${row.mine ? "mine" : ""}">
     <td><b>${esc(row.name)}</b></td><td>${pounds(c.unit)}</td><td>${pounds(c.standing)}</td>
     <td><b>${pounds(c.total)}</b></td><td>${p.kwh > 0 ? (c.unit / p.kwh).toFixed(2) : "–"}</td></tr>`).join("")
-    || `<tr><td colspan="5" class="muted">No tariff can be priced for this period.</td></tr>`;
+    || `<tr><td colspan="5" class="muted">The page cannot calculate a cost for any tariff in this period.</td></tr>`;
 
   // Horizontal bar chart, cheapest first. One series, so one colour; your tariff is labelled.
   const svg = $("cmp-chart");
@@ -523,7 +523,7 @@ $("account-form").addEventListener("submit", async (e) => {
   let key = keyInput.value.trim();
   keyInput.value = ""; // clear the key from the page straight away
 
-  if (!/^sk_live_[A-Za-z0-9]{10,60}$/.test(key)) { key = null; setStatus("The API key should start with sk_live_. Copy it again from the Octopus website.", true); return; }
+  if (!/^sk_live_[A-Za-z0-9]{10,60}$/.test(key)) { key = null; setStatus("The API key must start with sk_live_. Copy the key again from the Octopus website.", true); return; }
 
   const btn = $("compare-btn");
   btn.disabled = true;
@@ -552,7 +552,7 @@ if (savedData) {
   build(savedData)
     .then(() => {
       $("clear-saved").hidden = false;
-      setStatus(`Showing saved results. To get newer meter readings, enter your API key and select Compare.`);
+      setStatus(`These are your saved results. To get newer meter readings, enter your API key and select Compare.`);
     })
     .catch((err) => setStatus(err.message, true));
 }

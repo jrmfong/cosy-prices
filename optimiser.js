@@ -129,7 +129,7 @@ function costText(app, c) {
 }
 
 function cell(app, c, now) {
-  if (!c) return `<td class="muted">No option</td>`;
+  if (!c) return `<td class="muted">No available option</td>`;
   const cost = costText(app, c);
   return `<td>${delayText(app, c)}<div class="cell-price">${p(c.avg)}p/kWh${cost ? ` · ${cost}` : ""}</div><div class="cell-sub">${windowText(c, now)}</div></td>`;
 }
@@ -141,11 +141,11 @@ function renderOptimiser(now = new Date()) {
   $("glance").innerHTML = appliances.map((app, i) => {
     const r = results[i];
     const c = r.preferred || r.best;
-    if (!c) return `<div class="item"><div class="name">${esc(app.name)}</div><div class="muted">No prices for this run yet</div></div>`;
+    if (!c) return `<div class="item"><div class="name">${esc(app.name)}</div><div class="muted">Octopus has not published the prices for this run yet</div></div>`;
     let saving = "";
     if (app.power && r.runNow.avg != null && r.runNow.avg > c.avg + 1e-9) {
       const pence = app.power * app.duration * (r.runNow.avg - c.avg);
-      saving = `<div class="cell-sub">Saves ${pence >= 100 ? `£${(pence / 100).toFixed(2)}` : `${pence.toFixed(1)}p`} compared with running now</div>`;
+      saving = `<div class="cell-sub">Saves ${pence >= 100 ? `£${(pence / 100).toFixed(2)}` : `${pence.toFixed(1)}p`} compared with a start now</div>`;
     }
     return `<div class="item">
       <div class="name">${esc(app.name)}</div>
@@ -153,10 +153,10 @@ function renderOptimiser(now = new Date()) {
         ? (c.delay === 0 ? "Start now" : `Delay start by <b>${c.delay}</b> hours`)
         : `Set to finish in <b>${c.delay}</b> hours`}</div>
       <div class="when">Starts ${dayPrefix(c.start, now)}${fmtTime.format(new Date(c.start))} · finishes ${dayPrefix(c.end, now)}${fmtTime.format(new Date(c.end))}</div>
-      <div class="cell-sub">Average ${p(c.avg)}p/kWh${costText(app, c) ? ` · about ${costText(app, c)} a cycle` : ""}${r.preferred ? "" : " · outside your allowed times"}</div>
+      <div class="cell-sub">Average ${p(c.avg)}p/kWh${costText(app, c) ? ` · approximately ${costText(app, c)} for each cycle` : ""}${r.preferred ? "" : " · not in your allowed times"}</div>
       ${saving}
     </div>`;
-  }).join("") || `<p class="muted">No appliances yet. Select "Add appliance" to add one.</p>`;
+  }).join("") || `<p class="muted">There are no appliances. To add an appliance, select "Add appliance".</p>`;
 
   $("opt-body").innerHTML = appliances.map((app, i) => {
     const r = results[i];

@@ -129,7 +129,7 @@ function render() {
   $("now-price").textContent = cur ? p(cur.price) : "–";
   setBand($("now-band"), cur);
   $("now-window").textContent = cur ? win(cur) : "";
-  $("now-left").textContent = cur ? `Changes in ${duration(cur.to - now)}` : "No rate for now";
+  $("now-left").textContent = cur ? `The rate changes in ${duration(cur.to - now)}` : "There is no rate for this time";
 
   $("next-price").textContent = next ? p(next.price) : "–";
   setBand($("next-band"), next);
@@ -143,7 +143,7 @@ function render() {
       : `${fmtDayKey.format(cosy.from) === fmtDayKey.format(now) ? "Today" : fmtDayShort.format(cosy.from)} · starts in ${duration(cosy.from - now)}`;
   } else {
     $("cosy-window").textContent = "–";
-    $("cosy-when").textContent = "Not published yet";
+    $("cosy-when").textContent = "Octopus has not published this yet";
   }
 
   const todayKey = fmtDayKey.format(now);
@@ -162,7 +162,7 @@ function render() {
   $("today-title").textContent = `Today · ${fmtDay.format(now)}`;
   $("today-list").innerHTML = listHTML(today, cur, now);
   $("tomorrow-title").textContent = tomorrowList.length ? `Tomorrow · ${fmtDay.format(tomorrowList[0].from)}` : "Tomorrow";
-  $("tomorrow-list").innerHTML = tomorrowList.length ? listHTML(tomorrowList, cur, now) : `<li class="past">Not published yet</li>`;
+  $("tomorrow-list").innerHTML = tomorrowList.length ? listHTML(tomorrowList, cur, now) : `<li class="past">Octopus has not published these rates yet</li>`;
 
   if (cur) document.title = `${p(cur.price)}p ${cur.band.label} · Cosy Prices`;
   renderChart([...today, ...tomorrowList], now);
@@ -269,7 +269,7 @@ async function doLoad() {
     setStatus("Loading rates…");
     state.products ??= await findProducts();
     const product = state.products[state.plan];
-    if (!product) throw new Error("This plan is not on sale right now.");
+    if (!product) throw new Error("Octopus does not sell this plan now.");
     $("product-code").textContent = `E-1R-${product}-${state.region}`;
     Object.assign(state, await fetchPeriods(product));
     state.loadedAt = new Date();
@@ -277,7 +277,7 @@ async function doLoad() {
     render();
   } catch (err) {
     console.error(err);
-    setStatus(`Couldn't load rates: ${err.message}`, true);
+    setStatus(`The page cannot get the rates: ${err.message}`, true);
   }
 }
 
