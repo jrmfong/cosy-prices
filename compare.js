@@ -54,7 +54,11 @@ let basis = "historic";
 /* ---------- network ---------- */
 
 function assertApiUrl(url) {
-  if (typeof url !== "string" || !url.startsWith(`${API}/`)) throw new Error("Blocked a request to an unexpected address.");
+  let u;
+  try { u = new URL(url); } catch { u = null; }
+  if (!u || u.origin !== API_ORIGIN || !u.pathname.startsWith("/v1/") || u.username || u.password) {
+    throw new Error("Blocked a request to an unexpected address.");
+  }
 }
 
 async function getJSON(url, key = null) {
@@ -306,13 +310,17 @@ function loadAccountData() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE_KEY));
     if (!d || d.v !== 1 || !Array.isArray(d.readings)) return null;
-    return {
-      savedAt: d.savedAt,
-      accountNo: String(d.accountNo),
-      mpan: String(d.mpan),
-      agreements: d.agreements.map(([code, from, to]) => ({ code: String(code), from, to: to ?? Infinity })),
-      readings: d.readings.map(([t, kwh]) => ({ t, kwh })),
-    };
+    // Browser storage can be changed by other code on the same site, so check every field.
+    const finite = (v) => typeof v === "number" && Number.isFinite(v);
+    if (!/^A-[0-9A-Z]{8}$/.test(d.accountNo) || !/^\d{13}$/.test(d.mpan) || !finite(d.savedAt)) return null;
+    const agreements = (Array.isArray(d.agreements) ? d.agreements : [])
+      .filter((a) => Array.isArray(a) && /^E-[12]R-[A-Z0-9-]{4,40}-[A-P]$/.test(a[0]) && finite(a[1]) && (a[2] === null || finite(a[2])))
+      .map(([code, from, to]) => ({ code, from, to: to ?? Infinity }));
+    const readings = d.readings
+      .filter((r) => Array.isArray(r) && finite(r[0]) && finite(r[1]) && r[1] >= 0 && r[1] < 1000)
+      .map(([t, kwh]) => ({ t, kwh }));
+    if (!agreements.length || !readings.length) return null;
+    return { savedAt: d.savedAt, accountNo: d.accountNo, mpan: d.mpan, agreements, readings };
   } catch {
     return null;
   }

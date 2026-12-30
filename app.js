@@ -41,7 +41,7 @@ const p = (v) => v.toFixed(2);
 const $ = (id) => document.getElementById(id);
 
 const savedRegion = localStorage.getItem("cosyRegion");
-const state = { region: REGIONS[savedRegion] ? savedRegion : DEFAULT_REGION, plan: localStorage.getItem("cosyPlan") || "variable", products: null, periods: [], standing: null };
+const state = { region: REGIONS[savedRegion] ? savedRegion : DEFAULT_REGION, plan: localStorage.getItem("cosyPlan") === "fixed" ? "fixed" : "variable", products: null, periods: [], standing: null };
 
 /* ---------- data ---------- */
 

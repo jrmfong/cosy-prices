@@ -20,13 +20,31 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 let appliances = loadAppliances();
 let editingIndex = null;
 
+// Browser storage can be changed by other code on the same site, so check every field.
+function cleanAppliance(a) {
+  if (!a || typeof a !== "object") return null;
+  const num = (v, min, max) => (Number.isFinite(Number(v)) ? Math.min(max, Math.max(min, Number(v))) : null);
+  const duration = num(a.duration, 0.25, 24);
+  const maxDelay = num(a.maxDelay, 0, 48);
+  if (duration == null || maxDelay == null) return null;
+  return {
+    name: String(a.name ?? "").slice(0, 40) || "Appliance",
+    duration,
+    power: a.power == null || a.power === "" ? null : num(a.power, 0, 50),
+    mode: a.mode === "finish" ? "finish" : "start",
+    maxDelay: Math.round(maxDelay),
+    slots: Array.isArray(a.slots) ? a.slots.filter((k) => Object.hasOwn(TIME_SLOTS, k)) : [],
+  };
+}
+
 function loadAppliances() {
   try {
     const saved = JSON.parse(localStorage.getItem("cosyAppliances.v3"));
-    if (Array.isArray(saved)) return saved;
+    if (Array.isArray(saved)) return saved.map(cleanAppliance).filter(Boolean).slice(0, 50);
   } catch {}
   return SAMPLE_APPLIANCES.map((a) => ({ ...a }));
 }
+
 function saveAppliances() {
   localStorage.setItem("cosyAppliances.v3", JSON.stringify(appliances));
 }
@@ -144,7 +162,7 @@ function renderOptimiser(now = new Date()) {
     const r = results[i];
     const slots = app.slots.map((k) => TIME_SLOTS[k]?.label).filter(Boolean).join(", ") || "none";
     return `<tr>
-      <td><b>${esc(app.name)}</b><div class="cell-sub">${app.duration} h · delay timer counts to ${app.mode} · max ${app.maxDelay} h</div><div class="cell-sub">Allowed: ${slots}</div></td>
+      <td><b>${esc(app.name)}</b><div class="cell-sub">${esc(app.duration)} h · delay timer counts to ${esc(app.mode)} · max ${esc(app.maxDelay)} h</div><div class="cell-sub">Allowed: ${slots}</div></td>
       ${cell(app, r.preferred, now)}${cell(app, r.within6, now)}${cell(app, r.within12, now)}${cell(app, r.best, now)}
       <td class="icons"><button type="button" data-edit="${i}" title="Edit" aria-label="Edit ${esc(app.name)}">📝</button><button type="button" data-del="${i}" title="Delete" aria-label="Delete ${esc(app.name)}">🗑️</button></td>
     </tr>`;
@@ -179,8 +197,10 @@ form.addEventListener("submit", (e) => {
     maxDelay: Math.round(Number(form.maxDelay.value)),
     slots: [...form.querySelectorAll("input[name=slots]:checked")].map((cb) => cb.value),
   };
-  if (editingIndex == null) appliances.push(app);
-  else appliances[editingIndex] = app;
+  const clean = cleanAppliance(app);
+  if (!clean) return;
+  if (editingIndex == null) appliances.push(clean);
+  else appliances[editingIndex] = clean;
   saveAppliances();
   dialog.close();
   renderOptimiser();
