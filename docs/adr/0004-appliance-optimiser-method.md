@@ -5,6 +5,8 @@
 
 ## Context
 
+The design follows the optimiser on [AgileBuddy](https://agilebuddy.uk/tools/optimiser), an independent site for Octopus customers. That includes the "Preferred", "Best (<6h)", "Best (<12h)" and "Best" results, the allowed time slots, and delay timers that count to the start or the finish. The code was written separately.
+
 The owner wants to know how many hours to delay starting the washing machine and dishwasher so they run at the lowest cost. Both appliances take 4 hours per cycle.
 
 - Appliance delay timers usually work in whole hours, counted from when you press start. Some timers count to the start of the cycle, some to the end.

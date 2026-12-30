@@ -5,6 +5,8 @@
 
 ## Context
 
+The idea of comparing tariffs against the customer's own smart meter data comes from the tariff comparison on [AgileBuddy](https://agilebuddy.uk/tools/comparison). AgileBuddy's method is not public, so the pricing method below was designed separately.
+
 The comparison shows what the customer would have paid on other tariffs over the last week, month, 3 months, 6 months and year.
 
 - Many tariffs launch partway through a comparison period. In December 2026, Cosy 12M Fixed, Octopus 12M Fixed and the current Tracker version had all launched in the previous few weeks.

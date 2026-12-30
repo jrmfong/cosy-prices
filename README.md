@@ -35,6 +35,10 @@ Upload `index.html`, `styles.css` and `app.js` to any static host. There is no b
 - The fixed-plan prices are the current offer. If you fixed earlier, your locked-in prices may be different.
 - Choose your region from the drop-down. The site remembers your choice. To change the default region, edit `DEFAULT_REGION` at the top of `app.js`.
 
+## Credits
+
+Inspired by [AgileBuddy](https://agilebuddy.uk/), an independent site for Octopus Energy customers. The ideas for the appliance optimiser (its result columns, allowed time slots and start or finish delay timers) and the tariff comparison come from AgileBuddy's tools. The code in this repository was written separately and does not copy AgileBuddy's code.
+
 ## Design decisions
 
 The important decisions about this site, and the reasons for them, are recorded as architecture decision records in [docs/adr](docs/adr/README.md).
