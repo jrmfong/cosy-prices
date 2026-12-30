@@ -34,3 +34,7 @@ Upload `index.html`, `styles.css` and `app.js` to any static host. There is no b
 - The site gets the newest Cosy products from the Octopus API, so it picks up new product versions automatically.
 - The fixed-plan prices are the current offer. If you fixed earlier, your locked-in prices may be different.
 - Choose your region from the drop-down. The site remembers your choice. To change the default region, edit `DEFAULT_REGION` at the top of `app.js`.
+
+## Design decisions
+
+The important decisions about this site, and the reasons for them, are recorded as architecture decision records in [docs/adr](docs/adr/README.md).
