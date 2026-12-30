@@ -46,7 +46,8 @@ const state = { region: REGIONS[savedRegion] ? savedRegion : DEFAULT_REGION, pla
 /* ---------- data ---------- */
 
 async function getJSON(url) {
-  const r = await fetch(url, { cache: "no-cache" });
+  const r = await apiLimiter.fetch(url, { cache: "no-cache" });
+  if (r.status === 429) throw new Error("Octopus received too many requests. Wait a few minutes, then try again.");
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }
@@ -319,7 +320,16 @@ function init() {
   let rt;
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
 
-  $("refresh").onclick = () => load();
+  // Do not let the user send the same requests again and again.
+  const REFRESH_WAIT = 30e3;
+  $("refresh").onclick = () => {
+    const age = state.loadedAt ? Date.now() - state.loadedAt : Infinity;
+    if (age < REFRESH_WAIT) {
+      setStatus(`The rates are up to date. You can refresh again in ${Math.ceil((REFRESH_WAIT - age) / 1000)} seconds.`);
+      return;
+    }
+    load();
+  };
   // Phones and background tabs pause the page. When it is shown again,
   // get fresh rates if the last load was over 5 minutes ago.
   document.addEventListener("visibilitychange", () => {

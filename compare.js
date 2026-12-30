@@ -65,7 +65,8 @@ async function getJSON(url, key = null) {
   assertApiUrl(url);
   const headers = { Accept: "application/json" };
   if (key) headers.Authorization = `Basic ${btoa(`${key}:`)}`;
-  const r = await fetch(url, { headers, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", redirect: "error" });
+  const r = await apiLimiter.fetch(url, { headers, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", redirect: "error" });
+  if (r.status === 429) throw new Error("Octopus received too many requests. Wait a few minutes, then try again.");
   if (r.status === 401 || r.status === 403) throw new Error("Octopus did not accept this API key.");
   if (r.status === 404) throw new Error("Octopus did not find the account.");
   if (!r.ok) throw new Error(`The Octopus API sent an error (HTTP ${r.status}). Try again later.`);
@@ -100,7 +101,8 @@ async function graphql(query, variables, token = null) {
   assertApiUrl(url);
   const headers = { "Content-Type": "application/json", Accept: "application/json" };
   if (token) headers.Authorization = token;
-  const r = await fetch(url, { method: "POST", headers, body: JSON.stringify({ query, variables }), cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", redirect: "error" });
+  const r = await apiLimiter.fetch(url, { method: "POST", headers, body: JSON.stringify({ query, variables }), cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", redirect: "error" });
+  if (r.status === 429) throw new Error("Octopus received too many requests. Wait a few minutes, then try again.");
   if (!r.ok) throw new Error(`The Octopus API sent an error (HTTP ${r.status}). Try again later.`);
   const d = await r.json();
   if (d.errors?.length) {
@@ -517,13 +519,23 @@ document.querySelectorAll("[data-basis]").forEach((b) => (b.onclick = () => {
   if (result) render();
 }));
 
+const COMPARE_WAIT = 30e3;
+let lastCompare = 0;
+
 $("account-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  // Each comparison sends many requests. Let the user start a new one only after a short wait.
+  // This check comes first, so the key stays in the input box if the user must wait.
+  const wait = COMPARE_WAIT - (Date.now() - lastCompare);
+  if (wait > 0) { setStatus(`Wait ${Math.ceil(wait / 1000)} seconds, then select Compare again.`, true); return; }
+
   const keyInput = $("apikey");
   let key = keyInput.value.trim();
   keyInput.value = ""; // clear the key from the page straight away
 
   if (!/^sk_live_[A-Za-z0-9]{10,60}$/.test(key)) { key = null; setStatus("The API key must start with sk_live_. Copy the key again from the Octopus website.", true); return; }
+
+  lastCompare = Date.now();
 
   const btn = $("compare-btn");
   btn.disabled = true;

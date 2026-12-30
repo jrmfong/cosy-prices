@@ -1,0 +1,3 @@
+#!/bin/sh
+# Runs before each commit. To turn on: git config core.hooksPath .githooks
+exec "$(git rev-parse --show-toplevel)/scripts/check-secrets.sh"

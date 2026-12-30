@@ -45,6 +45,20 @@ The page finds your account number from the key. Then it downloads your smart me
 - The page saves the account number, meter number, tariff history and meter readings in browser storage. It does this to show your results after a refresh. It does not save the key. **Clear saved data** deletes this data.
 - The page does not operate inside the frame of another site.
 
+## Rate limits
+
+The site sends all requests to the Octopus API through `limiter.js`. The limiter permits approximately 4 requests each second. It permits not more than 4 requests at the same time. If Octopus replies that it is busy, the limiter waits and tries again. The **↻ Refresh** and **Compare** buttons have a wait time of 30 seconds.
+
+## Keep secrets out of the repository
+
+A check stops commits and pushes that contain something like an Octopus API key.
+
+To turn on the check before each commit, run this command one time in your copy of the repository:
+
+    git config core.hooksPath .githooks
+
+The GitHub Actions workflow `secret-scan.yml` also does the check on each push.
+
 ## Run the site on your computer
 
 1. Open a terminal in this folder.
@@ -58,7 +72,7 @@ The page finds your account number from the key. Then it downloads your smart me
 
 Upload all the files in this folder to a static web host. The site has no build step.
 
-The site uses these files: `index.html`, `compare.html`, `styles.css`, `app.js`, `optimiser.js`, `compare.js`, `site.webmanifest`, `favicon.svg` and the PNG icon files.
+The site uses these files: `index.html`, `compare.html`, `styles.css`, `limiter.js`, `app.js`, `optimiser.js`, `compare.js`, `site.webmanifest`, `favicon.svg` and the PNG icon files.
 
 ## Notes
 

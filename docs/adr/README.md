@@ -23,3 +23,5 @@ Do not change the decision in an accepted record. If a decision changes, write a
 | [0007](0007-browser-security-controls.md) | Browser security controls | Accepted | 2026-12-30 |
 | [0008](0008-use-of-octopus-api-and-legal-position.md) | Use of the Octopus API and legal position | Accepted | 2026-12-30 |
 | [0009](0009-separate-origin-for-the-tool.md) | Separate web origin for the tool | Proposed | 2026-12-30 |
+| [0010](0010-rate-limits-for-api-requests.md) | Rate limits for API requests | Accepted | 2026-12-30 |
+| [0011](0011-keep-secrets-out-of-the-repository.md) | Keep secrets out of the repository | Accepted | 2026-12-30 |
